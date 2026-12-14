@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:audio_service/audio_service.dart';
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -34,6 +32,7 @@ import 'package:mero_audio_player/features/music_library/presentation/bloc/audio
 import 'package:mero_audio_player/features/playlist/data/repositories/playlist_repository_impl.dart';
 import 'package:mero_audio_player/features/playlist/domain/entities/chapter/chapter.dart';
 import 'package:mero_audio_player/features/playlist/domain/entities/playlist/playlist.dart';
+import 'package:mero_audio_player/features/playlist/domain/usecases/build_smart_playlists.dart';
 import 'package:mero_audio_player/features/playlist/domain/repositories/playlists_repository.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
 import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
@@ -75,6 +74,17 @@ class Injection {
     _initLyricsFeature();
 
     await _fetchLastPlayedAudio();
+
+    // جلب الأغلفة الناقصة في الخلفية (لا يمنع عرض التطبيق).
+    _prefetchArtworksInBackground();
+  }
+
+  /// يطلق جلب الأغلفة الناقصة بعد عرض الواجهة بلا حجب.
+  static void _prefetchArtworksInBackground() {
+    Future<void>.delayed(
+      const Duration(milliseconds: 500),
+      () => sl<AudioRepository>().prefetchArtworks(),
+    );
   }
 
   static Future<void> _initAudioService() async {
@@ -100,6 +110,8 @@ class Injection {
     await Hive.openBox(HiveBoxes.sortType);
     await Hive.openBox(HiveBoxes.settings);
     await Hive.openBox<Artwork>(HiveBoxes.artworks);
+    await Hive.openBox(HiveBoxes.playCounts);
+    await Hive.openBox(HiveBoxes.session);
   }
 
   static void _initRepositories() {
@@ -121,6 +133,7 @@ class Injection {
     sl.registerLazySingleton(() => FetchArtists(sl()));
     sl.registerLazySingleton(() => FetchSongsByArtist(sl()));
     sl.registerLazySingleton(() => SearchArtists());
+    sl.registerLazySingleton(() => BuildSmartPlaylists());
   }
 
   /// Initialize Lyrics Feature
@@ -196,9 +209,30 @@ class Injection {
   static Future<void> _fetchLastPlayedAudio() async {
     final audioRepository = sl<AudioRepository>();
     final playlistRepository = sl<PlaylistRepository>();
-    // final audioHandler = sl<AudioPlayerHandler>();
 
     _fulltempAudios = await audioRepository.fetchAudioFiles();
+
+    // 🎬 أولاً: حاول استعادة الجلسة الكاملة المحفوظة (قائمة + فهرس + موضع).
+    final session = await audioHandler.restoreSession();
+    if (session != null && session.audios.isNotEmpty) {
+      _tempAudios = session.audios;
+      if (session.index >= 0 && session.index < _tempAudios.length) {
+        _savedIndex = session.index;
+      } else {
+        _savedIndex = 0;
+      }
+      await audioHandler.setPlaylist(
+        _tempAudios,
+        autoRun: false,
+        initIndex: _savedIndex,
+      );
+      // استئناف من الموضع المحفوظ بعد تحميل المصدر.
+      if (session.position > Duration.zero) {
+        await audioHandler.seek(session.position);
+      }
+      return;
+    }
+
     try {
       final box = await Hive.openBox(HiveBoxes.recentlyPlayed);
       final map = box.get(HiveBoxes.lastPlayed)?.cast<String, dynamic>();
@@ -223,6 +257,17 @@ class Injection {
           case PlaySource.album:
             playSource = PlaySource.album;
             _tempAudios = await audioRepository.fetchSongsByAlbum(last.album);
+            break;
+          case PlaySource.smart:
+            playSource = PlaySource.smart;
+            final smartPlaylists = BuildSmartPlaylists()(_fulltempAudios);
+            for (final sp in smartPlaylists) {
+              if (sp.name == last.playListName) {
+                _tempAudios = sp.audios;
+                break;
+              }
+            }
+            if (_tempAudios.isEmpty) _tempAudios = _fulltempAudios;
             break;
         }
 
