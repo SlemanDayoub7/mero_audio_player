@@ -39,11 +39,33 @@ class _ArtistListPageState extends State<ArtistListPage> {
   late List<String> indexChars;
   final ScrollController _scrollController = ScrollController();
 
+  static final RegExp _arabicFirstChar = RegExp(
+    r'^[\u0600-\u06FF\u0750-\u077F]',
+  );
+
+  List<ArtistModel>? _groupedSource;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final bloc = context.read<ArtistListBloc>();
+      if (bloc.state is ArtistListInitial) {
+        bloc.add(FetchArtistList());
+      }
+    });
+  }
+
   List<AzArtist> _buildAzList(List<ArtistModel> artists) {
     List<AzArtist> list =
         artists.map((artist) {
-          String firstChar = artist.artist[0];
-          if (RegExp(r'^[\u0600-\u06FF\u0750-\u077F]').hasMatch(firstChar)) {
+          final name = artist.artist;
+          if (name.isEmpty) {
+            return AzArtist(tag: '#', original: artist);
+          }
+          final firstChar = name[0];
+          if (_arabicFirstChar.hasMatch(firstChar)) {
             return AzArtist(tag: firstChar, original: artist);
           } else {
             return AzArtist(tag: firstChar.toUpperCase(), original: artist);
@@ -92,8 +114,12 @@ class _ArtistListPageState extends State<ArtistListPage> {
                   if (state.artists.isEmpty) {
                     return AppNoDataText();
                   }
-                  final azList = _buildAzList(state.artists);
-                  _groupData(azList);
+
+                  final artists = state.artists;
+                  if (!identical(_groupedSource, artists)) {
+                    _groupedSource = artists;
+                    _groupData(_buildAzList(artists));
+                  }
 
                   return Row(
                     children: [

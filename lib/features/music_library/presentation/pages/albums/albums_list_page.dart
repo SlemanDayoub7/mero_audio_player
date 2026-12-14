@@ -25,6 +25,18 @@ class _AlbumsListPageState extends State<AlbumsListPage> {
   final TextEditingController controller = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final bloc = context.read<AlbumListBloc>();
+      if (bloc.state is AlbumListInitial) {
+        bloc.add(FetchAlbumList());
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AppRefreshIndicator(
       onRefresh: () async {

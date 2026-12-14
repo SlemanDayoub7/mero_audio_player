@@ -38,12 +38,11 @@ class _MainScreenState extends State<MainScreen>
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final String googleDriveFileId = '1FEjXRUOc9DvkbxYl5Vpn-PpqJcV4jbVz';
 
-  final List<Widget> _pages = [
-    AudiosPage(),
-    PlaylistPage(),
-    ArtistListPage(),
-    AlbumsListPage(),
-  ];
+  final List<Widget?> _builtPages = List<Widget?>.filled(
+    4,
+    null,
+    growable: false,
+  );
 
   final List<({IconData icon, String label})> _tabs = [
     (icon: Icons.library_music_outlined, label: ''),
@@ -55,13 +54,16 @@ class _MainScreenState extends State<MainScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _pages.length, vsync: this);
+    // Only the songs tab is built at startup; the other tabs are built on first open.
+    _builtPages[0] = AudiosPage();
+    _tabController = TabController(length: _builtPages.length, vsync: this);
     _tabController.addListener(() {
-      if (_tabController.indexIsChanging) {
-        setState(() {
-          _selectedIndex = _tabController.index;
-        });
-      }
+      final index = _tabController.index;
+      if (index == _selectedIndex) return;
+      setState(() {
+        _selectedIndex = index;
+        _ensurePage(index);
+      });
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       UpdateService(
@@ -69,6 +71,35 @@ class _MainScreenState extends State<MainScreen>
         googleDriveFileId: googleDriveFileId,
       ).checkForUpdate();
     });
+  }
+
+  /// Builds a tab page once, on its first visit.
+  void _ensurePage(int index) {
+    if (_builtPages[index] != null) return;
+    _builtPages[index] = switch (index) {
+      0 => AudiosPage(),
+      1 => const PlaylistPage(),
+      2 => const ArtistListPage(),
+      _ => const AlbumsListPage(),
+    };
+  }
+
+  void _selectTab(int index) {
+    if (index < 0 || index >= _builtPages.length) return;
+    if (index == _selectedIndex && _builtPages[index] != null) return;
+
+    setState(() {
+      _selectedIndex = index;
+      _ensurePage(index);
+    });
+
+    if (_tabController.index != index) {
+      _tabController.animateTo(
+        index,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   @override
@@ -184,16 +215,15 @@ class _MainScreenState extends State<MainScreen>
               preferredSize: Size.fromHeight(96.h),
               child: Column(
                 children: [
-                  // ===== الشريط العلوي (Header) =====
+                  // ===== Header =====
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: Row(
                       children: [
-                        // قائمة جانبية أنيقة
+                        // Side drawer
                         _HeaderIconButton(
                           icon: Icons.menu_rounded,
-                          onTap: () =>
-                              _scaffoldKey.currentState?.openDrawer(),
+                          onTap: () => _scaffoldKey.currentState?.openDrawer(),
                         ),
                         const Spacer(),
                         Column(
@@ -216,18 +246,17 @@ class _MainScreenState extends State<MainScreen>
                           ],
                         ),
                         const Spacer(),
-                        // زر الإعدادات
+                        // Settings button
                         _HeaderIconButton(
                           icon: Icons.tune_rounded,
-                          onTap: () =>
-                              _scaffoldKey.currentState?.openDrawer(),
+                          onTap: () => _scaffoldKey.currentState?.openDrawer(),
                         ),
                       ],
                     ),
                   ),
                   SizedBox(height: 12.h),
 
-                  // ===== تبويبات عصرية (Segmented chips) =====
+                  // ===== Segmented tabs =====
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: Container(
@@ -241,7 +270,7 @@ class _MainScreenState extends State<MainScreen>
                         controller: _tabController,
                         dividerColor: Colors.transparent,
                         indicatorSize: TabBarIndicatorSize.tab,
-                        // مؤشر متحرك داخل كل تبويب
+                        // Animated indicator inside each tab
                         indicator: BoxDecoration(
                           color: scheme.primary.withOpacity(
                             Theme.of(context).brightness == Brightness.light
@@ -301,27 +330,22 @@ class _MainScreenState extends State<MainScreen>
                 padding: EdgeInsets.only(top: 112.h, bottom: 94.h),
                 child: GestureDetector(
                   onHorizontalDragEnd: (details) {
-                    if (details.primaryVelocity! > 0) {
-                      if (_selectedIndex > 0) {
-                        setState(() => _selectedIndex--);
-                        _tabController.animateTo(
-                          _selectedIndex,
-                          duration: const Duration(milliseconds: 260),
-                          curve: Curves.easeOut,
-                        );
-                      }
-                    } else if (details.primaryVelocity! < 0) {
-                      if (_selectedIndex < _pages.length - 1) {
-                        setState(() => _selectedIndex++);
-                        _tabController.animateTo(
-                          _selectedIndex,
-                          duration: const Duration(milliseconds: 260),
-                          curve: Curves.easeOut,
-                        );
-                      }
+                    final velocity = details.primaryVelocity;
+                    if (velocity == null) return;
+                    if (velocity > 0 && _selectedIndex > 0) {
+                      _selectTab(_selectedIndex - 1);
+                    } else if (velocity < 0 &&
+                        _selectedIndex < _builtPages.length - 1) {
+                      _selectTab(_selectedIndex + 1);
                     }
                   },
-                  child: IndexedStack(index: _selectedIndex, children: _pages),
+                  child: IndexedStack(
+                    index: _selectedIndex,
+                    children: List.generate(
+                      _builtPages.length,
+                      (i) => _builtPages[i] ?? const SizedBox.shrink(),
+                    ),
+                  ),
                 ),
               ),
               Align(

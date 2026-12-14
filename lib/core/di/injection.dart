@@ -75,11 +75,11 @@ class Injection {
 
     await _fetchLastPlayedAudio();
 
-    // جلب الأغلفة الناقصة في الخلفية (لا يمنع عرض التطبيق).
+    // Fetch missing artworks in the background (does not block app rendering).
     _prefetchArtworksInBackground();
   }
 
-  /// يطلق جلب الأغلفة الناقصة بعد عرض الواجهة بلا حجب.
+  /// Starts fetching missing artworks after the UI is shown, without blocking.
   static void _prefetchArtworksInBackground() {
     Future<void>.delayed(
       const Duration(milliseconds: 500),
@@ -148,9 +148,7 @@ class Injection {
     sl.registerSingleton<Dio>(dio);
 
     // Data sources
-    sl.registerSingleton<LyricsLocalDatasource>(
-      LyricsLocalDatasourceImpl(),
-    );
+    sl.registerSingleton<LyricsLocalDatasource>(LyricsLocalDatasourceImpl());
     sl.registerSingleton<LyricsRemoteDatasource>(
       LyricsRemoteDatasourceImpl(sl<Dio>()),
     );
@@ -212,7 +210,7 @@ class Injection {
 
     _fulltempAudios = await audioRepository.fetchAudioFiles();
 
-    // 🎬 أولاً: حاول استعادة الجلسة الكاملة المحفوظة (قائمة + فهرس + موضع).
+    // 1) Try restoring the full saved session (queue + index + position).
     final session = await audioHandler.restoreSession();
     if (session != null && session.audios.isNotEmpty) {
       _tempAudios = session.audios;
@@ -226,7 +224,7 @@ class Injection {
         autoRun: false,
         initIndex: _savedIndex,
       );
-      // استئناف من الموضع المحفوظ بعد تحميل المصدر.
+      // Resume from the saved position after loading the source.
       if (session.position > Duration.zero) {
         await audioHandler.seek(session.position);
       }
@@ -260,7 +258,7 @@ class Injection {
             break;
           case PlaySource.smart:
             playSource = PlaySource.smart;
-            final smartPlaylists = BuildSmartPlaylists()(_fulltempAudios);
+            final smartPlaylists = sl<BuildSmartPlaylists>()(_fulltempAudios);
             for (final sp in smartPlaylists) {
               if (sp.name == last.playListName) {
                 _tempAudios = sp.audios;
@@ -333,7 +331,7 @@ class Injection {
             searchArtists: sl(),
             fetchArtists: sl(),
             fetchSongsByArtist: sl(),
-          )..add(FetchArtistList()),
+          ),
     ),
     BlocProvider<AlbumListBloc>(
       create:
@@ -341,7 +339,7 @@ class Injection {
             searchAlbums: sl(),
             fetchAlbums: sl(),
             fetchSongsByAlbum: sl(),
-          )..add(FetchAlbumList()),
+          ),
     ),
     BlocProvider<LyricsBloc>(
       create: (_) => LyricsBloc(fetchLyricsUsecase: sl<FetchLyrics>()),
