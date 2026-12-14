@@ -30,16 +30,19 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_bloc: ^8.1.3 # For cubit state management
-  equatable:
+  flutter_bloc: ^9.1.1 # For cubit state management
+  equatable: ^3.0.0
   # hydrated_bloc: ^9.0.2 # For state persistence offline
   just_audio: ^0.9.35 # For offline audio playback
-  path_provider: ^2.0.14 # To find local file paths (access storage)
+  path_provider: ^2.1.6 # To find local file paths (access storage)
   hive: ^2.2.3 # Local storage database for playlists/favorites
   hive_flutter: ^1.1.0 # Flutter adapter for Hive
   cupertino_icons: ^1.0.8
   flutter_screenutil:
-  permission_handler:
+  http: ^1.4.0
+  file_picker: ^8.0.1
+  permission_handler: ^12.0.3
+  package_info_plus: ^8.3.0
   # audio_waveforms: ^1.3.0
   get_it:
   lottie:
@@ -49,7 +52,7 @@ dependencies:
   media_store_plus: ^0.1.3
   just_audio_background:
   on_audio_query: ^2.9.0
-  audioplayers: ^6.5.1
+  audioplayers: ^6.7.1
   mini_music_visualizer: ^1.1.4
   # animated_text_kit: ^4.2.3
   marquee: ^2.3.0
@@ -72,10 +75,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   hive_generator: ^2.0.1 # For generating TypeAdapters for Hive
-  build_runner: ^2.4.15 # To run code generation
+  build_runner: 2.4.13 # To run code generation (2.4.14+ needs analyzer >=6.5, blocked by hive_generator 2.0.1)
   flutter_gen:
   flutter_gen_runner:
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 flutter_gen:
   integrations:
     flutter_svg: true
