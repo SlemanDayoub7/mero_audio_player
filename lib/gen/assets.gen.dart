@@ -50,10 +50,6 @@ class $AssetsIconsGen {
   SvgGenImage get favoriteOutline =>
       const SvgGenImage('assets/icons/favorite_outline.svg');
 
-  /// File path: assets/icons/folder_music.svg
-  SvgGenImage get folderMusic =>
-      const SvgGenImage('assets/icons/folder_music.svg');
-
   /// File path: assets/icons/forward_10_seconds.svg
   SvgGenImage get forward10Seconds =>
       const SvgGenImage('assets/icons/forward_10_seconds.svg');
@@ -61,16 +57,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/music.svg
   SvgGenImage get music => const SvgGenImage('assets/icons/music.svg');
 
-  /// File path: assets/icons/music_add.svg
-  SvgGenImage get musicAdd => const SvgGenImage('assets/icons/music_add.svg');
-
   /// File path: assets/icons/music_artist.svg
   SvgGenImage get musicArtist =>
       const SvgGenImage('assets/icons/music_artist.svg');
-
-  /// File path: assets/icons/music_editor.svg
-  SvgGenImage get musicEditor =>
-      const SvgGenImage('assets/icons/music_editor.svg');
 
   /// File path: assets/icons/music_library.svg
   SvgGenImage get musicLibrary =>
@@ -78,18 +67,6 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/music_note.svg
   SvgGenImage get musicNote => const SvgGenImage('assets/icons/music_note.svg');
-
-  /// File path: assets/icons/music_remove.svg
-  SvgGenImage get musicRemove =>
-      const SvgGenImage('assets/icons/music_remove.svg');
-
-  /// File path: assets/icons/music_search.svg
-  SvgGenImage get musicSearch =>
-      const SvgGenImage('assets/icons/music_search.svg');
-
-  /// File path: assets/icons/music_settings.svg
-  SvgGenImage get musicSettings =>
-      const SvgGenImage('assets/icons/music_settings.svg');
 
   /// File path: assets/icons/next.svg
   SvgGenImage get next => const SvgGenImage('assets/icons/next.svg');
@@ -124,14 +101,6 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ringtone.svg
   SvgGenImage get ringtone => const SvgGenImage('assets/icons/ringtone.svg');
 
-  /// File path: assets/icons/seek_backward.svg
-  SvgGenImage get seekBackward =>
-      const SvgGenImage('assets/icons/seek_backward.svg');
-
-  /// File path: assets/icons/seek_forward.svg
-  SvgGenImage get seekForward =>
-      const SvgGenImage('assets/icons/seek_forward.svg');
-
   /// File path: assets/icons/share.svg
   SvgGenImage get share => const SvgGenImage('assets/icons/share.svg');
 
@@ -153,17 +122,11 @@ class $AssetsIconsGen {
         favoriteFill,
         favoriteList,
         favoriteOutline,
-        folderMusic,
         forward10Seconds,
         music,
-        musicAdd,
         musicArtist,
-        musicEditor,
         musicLibrary,
         musicNote,
-        musicRemove,
-        musicSearch,
-        musicSettings,
         next,
         notificationRing,
         pause,
@@ -174,8 +137,6 @@ class $AssetsIconsGen {
         repeate,
         repeateOne,
         ringtone,
-        seekBackward,
-        seekForward,
         share,
         shuffle,
         speed
@@ -336,9 +297,6 @@ class $AssetsLocalesGen {
   /// File path: assets/locales/zh.json
   String get zh => 'assets/locales/zh.json';
 
-  /// File path: assets/locales/zu.json
-  String get zu => 'assets/locales/zu.json';
-
   /// List of all assets
   List<String> get values => [
         af,
@@ -386,8 +344,7 @@ class $AssetsLocalesGen {
         tr,
         uk,
         vi,
-        zh,
-        zu
+        zh
       ];
 }
 
@@ -401,9 +358,6 @@ class $AssetsLottieGen {
   /// File path: assets/lottie/Decent Soundwaves.json
   String get decentSoundwaves => 'assets/lottie/Decent Soundwaves.json';
 
-  /// File path: assets/lottie/Music Note Character.json
-  String get musicNoteCharacter => 'assets/lottie/Music Note Character.json';
-
   /// File path: assets/lottie/Sound Animation.json
   String get soundAnimation => 'assets/lottie/Sound Animation.json';
 
@@ -411,7 +365,6 @@ class $AssetsLottieGen {
   List<String> get values => [
         decentSoundwavesWhite,
         decentSoundwaves,
-        musicNoteCharacter,
         soundAnimation
       ];
 }
