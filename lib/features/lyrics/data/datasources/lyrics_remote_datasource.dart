@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 
 import '../models/lyrics_model.dart';
-import '../../domain/entities/lyric_line.dart';
 import '../models/lyric_line_model.dart';
 
 /// Remote data source for fetching lyrics from APIs

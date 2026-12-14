@@ -10,11 +10,11 @@ class LyricsView extends StatefulWidget {
   final ScrollController scrollController;
 
   const LyricsView({
-    Key? key,
+    super.key,
     required this.lyrics,
     this.currentLyricIndex,
     required this.scrollController,
-  }) : super(key: key);
+  });
 
   @override
   State<LyricsView> createState() => _LyricsViewState();

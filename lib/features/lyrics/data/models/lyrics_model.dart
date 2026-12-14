@@ -16,7 +16,11 @@ class LyricsModel extends Lyrics {
   /// Create from JSON
   factory LyricsModel.fromJson(Map<String, dynamic> json) {
     final linesList = (json['lines'] as List?)
-            ?.map((line) => LyricLineModel.fromJson(line as Map<String, dynamic>))
+            ?.map(
+              (line) => LyricLineModel.fromJson(
+                Map<String, dynamic>.from(line as Map),
+              ),
+            )
             .toList() ??
         [];
 

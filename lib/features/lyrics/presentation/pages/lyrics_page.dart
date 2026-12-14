@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,11 +14,11 @@ class LyricsPage extends StatefulWidget {
   final Duration songDuration;
 
   const LyricsPage({
-    Key? key,
+    super.key,
     required this.songTitle,
     required this.songArtist,
     required this.songDuration,
-  }) : super(key: key);
+  });
 
   @override
   State<LyricsPage> createState() => _LyricsPageState();
@@ -101,7 +102,7 @@ class _LyricsPageState extends State<LyricsPage> {
                   ),
                   SizedBox(height: 16.h),
                   Text(
-                    state.message,
+                    'noLyricsAvailable'.tr(),
                     style: TextStyle(
                       color: Colors.grey[400],
                       fontSize: 16.sp,
@@ -123,7 +124,7 @@ class _LyricsPageState extends State<LyricsPage> {
                   ),
                   SizedBox(height: 16.h),
                   Text(
-                    'Error loading lyrics',
+                    'lyricsError'.tr(),
                     style: TextStyle(
                       color: Colors.red[300],
                       fontSize: 16.sp,
@@ -145,7 +146,7 @@ class _LyricsPageState extends State<LyricsPage> {
           }
           return Center(
             child: Text(
-              'No lyrics available',
+              'noLyricsAvailable'.tr(),
               style: TextStyle(
                 color: Colors.grey[400],
                 fontSize: 16.sp,

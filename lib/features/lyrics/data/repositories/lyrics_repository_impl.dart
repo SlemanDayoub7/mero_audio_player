@@ -16,7 +16,7 @@ class LyricsRepositoryImpl implements LyricsRepository {
 
   /// Generate cache key
   String _generateKey(String title, String artist) {
-    return '${title}_${artist}'.toLowerCase().replaceAll(' ', '_');
+    return '${title}_$artist'.toLowerCase().replaceAll(' ', '_');
   }
 
   @override

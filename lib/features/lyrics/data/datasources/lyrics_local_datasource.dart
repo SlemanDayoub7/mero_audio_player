@@ -24,11 +24,6 @@ class LyricsLocalDatasourceImpl implements LyricsLocalDatasource {
     }
   }
 
-  /// Generate cache key from title and artist
-  String _generateKey(String title, String artist) {
-    return '${title}_${artist}'.toLowerCase().replaceAll(' ', '_');
-  }
-
   @override
   Future<LyricsModel?> getLyrics(String key) async {
     try {
