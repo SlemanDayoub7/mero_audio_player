@@ -2,10 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 
 Future<void> showCreatePlaylistDialog(
@@ -16,57 +16,58 @@ Future<void> showCreatePlaylistDialog(
   final playlistBloc = context.read<PlaylistBloc>();
   return await showDialog(
     context: context,
-    builder:
-        (context) => AlertDialog(
-          backgroundColor: globalBackgroundColor,
-          title: Text(
-            LocaleKeys.playlistName.tr(),
-            style: TextStyles.titleLarge.copyWith(color: Colors.white),
-          ),
-
-          content: TextField(
-            cursorColor: Colors.white,
-            controller: nameController,
-            style: TextStyles.titleMedium.copyWith(color: Colors.white),
-            maxLength: 40,
-            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'0'))],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                LocaleKeys.cancel.tr(),
-                style: TextStyles.titleLarge.copyWith(color: Colors.white),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                final name = nameController.text.trim();
-                if (name.isNotEmpty) {
-                  playlistBloc.add(CreatePlaylist(name));
-                  for (var audio in selectedAudios) {
-                    playlistBloc.add(AddAudioToPlaylist(name, audio));
-                  }
-                  playlistBloc.add(LoadPlaylists());
-
-                  Navigator.pop(context); // Close dialog
-                  Navigator.pop(context); // Go back to previous page
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        LocaleKeys.playlistCreated.tr() + ': ' + name,
-                      ),
-                    ),
-                  );
-                }
-              },
-              child: Text(
-                LocaleKeys.create.tr(),
-                style: TextStyles.titleLarge.copyWith(color: Colors.white),
-              ),
-            ),
-          ],
+    builder: (dialogContext) {
+      final onSurface = dialogContext.onSurface;
+      return AlertDialog(
+        title: Text(
+          LocaleKeys.playlistName.tr(),
+          style: TextStyles.titleLarge.copyWith(color: onSurface),
         ),
+
+        content: TextField(
+          cursorColor: dialogContext.colors.primary,
+          controller: nameController,
+          style: TextStyles.titleMedium.copyWith(color: onSurface),
+          maxLength: 40,
+          inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'0'))],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(
+              LocaleKeys.cancel.tr(),
+              style: TextStyles.titleLarge.copyWith(color: onSurface),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              final name = nameController.text.trim();
+              if (name.isNotEmpty) {
+                playlistBloc.add(CreatePlaylist(name));
+                for (var audio in selectedAudios) {
+                  playlistBloc.add(AddAudioToPlaylist(name, audio));
+                }
+                playlistBloc.add(LoadPlaylists());
+
+                Navigator.pop(dialogContext); // Close dialog
+                Navigator.pop(dialogContext); // Go back to previous page
+                ScaffoldMessenger.of(dialogContext).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      LocaleKeys.playlistCreated.tr() + ': ' + name,
+                    ),
+                  ),
+                );
+              }
+            },
+            child: Text(
+              LocaleKeys.create.tr(),
+              style: TextStyles.titleLarge.copyWith(color: onSurface),
+            ),
+          ),
+        ],
+      );
+    },
   );
 }
 
@@ -78,21 +79,21 @@ Future<bool> showConfirmationDialog(
         context: context,
 
         builder: (BuildContext dialogContext) {
+          final onSurface = dialogContext.onSurface;
           return AlertDialog(
-            backgroundColor: globalBackgroundColor,
             title: Text(
               LocaleKeys.confirm.tr(),
-              style: TextStyles.titleLarge.copyWith(color: Colors.white),
+              style: TextStyles.titleLarge.copyWith(color: onSurface),
             ),
             content: Text(
               message,
-              style: TextStyles.titleLarge.copyWith(color: Colors.white),
+              style: TextStyles.titleLarge.copyWith(color: onSurface),
             ),
             actions: <Widget>[
               TextButton(
                 child: Text(
                   LocaleKeys.cancel.tr(),
-                  style: TextStyles.titleLarge.copyWith(color: Colors.white),
+                  style: TextStyles.titleLarge.copyWith(color: onSurface),
                 ),
                 onPressed: () {
                   Navigator.of(dialogContext).pop(false);
@@ -101,7 +102,7 @@ Future<bool> showConfirmationDialog(
               TextButton(
                 child: Text(
                   LocaleKeys.ok.tr(),
-                  style: TextStyles.titleLarge.copyWith(color: Colors.white),
+                  style: TextStyles.titleLarge.copyWith(color: onSurface),
                 ),
                 onPressed: () {
                   Navigator.of(dialogContext).pop(true);

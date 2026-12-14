@@ -45,6 +45,9 @@ class AudioWidget extends StatelessWidget {
   final String? image;
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final onSurface = context.onSurface;
+    final muted = context.onSurfaceMuted;
     return InkWell(
       onTap:
           onTap ??
@@ -64,7 +67,7 @@ class AudioWidget extends StatelessWidget {
       child: Container(
         color:
             isSelected
-                ? Colors.blue.withOpacity(0.3) // لون خلفية عند التحديد
+                ? scheme.primary.withOpacity(0.18) // لون خلفية عند التحديد
                 : Colors.transparent,
         height: 65.h,
         padding: context.paddingLow,
@@ -86,14 +89,12 @@ class AudioWidget extends StatelessWidget {
                   Text(
                     audio.title,
                     maxLines: 1,
-                    style: TextStyles.headlineMedium.copyWith(
-                      color: Colors.white,
-                    ),
+                    style: TextStyles.headlineMedium.copyWith(color: onSurface),
                   ),
                   Text(
                     audio.artistOrUnknown,
                     maxLines: 1,
-                    style: TextStyles.bodyMedium.copyWith(color: Colors.white),
+                    style: TextStyles.bodyMedium.copyWith(color: muted),
                   ),
                 ],
               ),
@@ -112,7 +113,10 @@ class AudioWidget extends StatelessWidget {
                       playlistName: playListName,
                     );
                   },
-                  icon: Icon(Icons.more_vert, color: Colors.white),
+                  icon: Icon(
+                    Icons.more_vert,
+                    color: muted,
+                  ),
                 ),
           ],
         ),

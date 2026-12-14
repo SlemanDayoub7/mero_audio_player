@@ -18,12 +18,17 @@ class GenericScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: extendBodyBehindAppBar,
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      backgroundColor: backgroundColor,
-      appBar: appBar,
-      body: body,
+    return SafeArea(
+      top: false,
+
+      bottom: true,
+      child: Scaffold(
+        extendBodyBehindAppBar: extendBodyBehindAppBar,
+        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+        backgroundColor: backgroundColor,
+        appBar: appBar,
+        body: body,
+      ),
     );
   }
 }

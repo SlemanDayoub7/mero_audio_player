@@ -47,14 +47,14 @@ class ControlIconWidget extends StatelessWidget {
           child:
               svgGenImage != null
                   ? svgGenImage!.svg(
-                    color: color ?? Colors.white,
+                    color: color ?? Theme.of(context).colorScheme.onSurface,
                     width: (size ?? 45.w),
                     height: (size ?? 45.w),
                   )
                   : Icon(
                     icon,
                     size: size ?? 40.sp,
-                    color: color ?? Colors.white,
+                    color: color ?? Theme.of(context).colorScheme.onSurface,
                   ),
         ),
       ),

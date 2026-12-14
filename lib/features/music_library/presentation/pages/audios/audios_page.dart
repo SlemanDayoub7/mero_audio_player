@@ -6,12 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
-import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_circular_progress_indicator.dart';
 import 'package:mero_audio_player/core/widgets/app_error_text.dart';
+import 'package:mero_audio_player/core/widgets/app_no_data_text.dart';
+import 'package:mero_audio_player/core/widgets/app_refresh_indicator.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 import 'package:mero_audio_player/features/audio_player/domain/entities/recently_played/recently_played_event.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/audio_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/search_field.dart';
@@ -67,9 +67,7 @@ class _AudiosPageState extends State<AudiosPage> {
         }
         return true;
       },
-      child: RefreshIndicator(
-        backgroundColor: globalBackgroundColor,
-        color: Colors.white,
+      child: AppRefreshIndicator(
         onRefresh: () async {
           context.read<AudioListBloc>().add(FetchAudioList());
         },
@@ -96,14 +94,7 @@ class _AudiosPageState extends State<AudiosPage> {
                   } else if (state is AudioListLoaded) {
                     final audios = state.audios;
                     if (audios.isEmpty) {
-                      return Center(
-                        child: Text(
-                          LocaleKeys.noResults.tr(),
-                          style: TextStyles.displayMedium.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                      );
+                      return const AppNoDataText();
                     }
                     return Stack(
                       children: [

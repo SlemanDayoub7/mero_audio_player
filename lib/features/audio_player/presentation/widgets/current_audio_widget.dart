@@ -1,9 +1,7 @@
-import 'package:audio_service/audio_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
@@ -56,14 +54,20 @@ class _CurrentAudioWidgetState extends State<CurrentAudioWidget> {
             padding: context.paddingMedium,
             decoration: BoxDecoration(
               border: Border(
-                top: BorderSide(color: Colors.white, width: 0.5.r),
+                top: BorderSide(color: context.onSurfaceMuted, width: 0.5.r),
               ),
-              //color: Colors.amber,
-              gradient: gradientFromColor(globalBackgroundColor!),
+              color:
+                  Theme.of(context).brightness == Brightness.light
+                      ? Colors.white.withOpacity(0.9)
+                      : null,
+              gradient:
+                  Theme.of(context).brightness == Brightness.light
+                      ? null
+                      : gradientFromColor(globalBackgroundColor!),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
-                  blurRadius: 10.r,
+                  color: Colors.black.withOpacity(0.25),
+                  blurRadius: 14.r,
                   offset: Offset(0, -3.h),
                 ),
               ],
@@ -80,7 +84,6 @@ class _CurrentAudioWidgetState extends State<CurrentAudioWidget> {
                     RotatingWhilePlayingWidget(
                       player: player,
                       child: AudioArtworkWidget(
-                        backgroundColor: Colors.grey.withOpacity(0.4),
                         audio: state.current!,
                         showIconNullWidget: true,
                         size: 50.sp,
@@ -95,13 +98,13 @@ class _CurrentAudioWidgetState extends State<CurrentAudioWidget> {
                             current.title,
                             maxLines: 1,
                             style: TextStyles.bodyLarge.copyWith(
-                              color: Colors.white,
+                              color: context.onSurface,
                             ),
                           ),
                           Text(
                             current.artistOrUnknown,
                             style: TextStyles.bodyMedium.copyWith(
-                              color: Colors.white,
+                              color: context.onSurfaceMuted,
                             ),
                             maxLines: 1,
                           ),

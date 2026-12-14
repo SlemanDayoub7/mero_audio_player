@@ -5,6 +5,8 @@ class AppCircularProgressIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: CircularProgressIndicator(color: Colors.white));
+    return Center(
+      child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
+    );
   }
 }

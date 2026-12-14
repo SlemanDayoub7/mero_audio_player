@@ -6,9 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mero_audio_player/core/widgets/app_circular_progress_indicator.dart';
 import 'package:mero_audio_player/core/widgets/app_error_text.dart';
 import 'package:mero_audio_player/core/widgets/app_no_data_text.dart';
-import 'package:mero_audio_player/features/music_library/domain/repositories/audio_repository.dart';
+import 'package:mero_audio_player/core/widgets/app_refresh_indicator.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/album_list/album_list_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/music_library/presentation/pages/albums/album_detail_page.dart';
 import 'package:mero_audio_player/features/music_library/presentation/pages/albums/widgets/album_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/search_field.dart';
@@ -27,9 +26,7 @@ class _AlbumsListPageState extends State<AlbumsListPage> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      backgroundColor: globalBackgroundColor,
-      color: Colors.white,
+    return AppRefreshIndicator(
       onRefresh: () async {
         context.read<AlbumListBloc>().add(FetchAlbumList());
       },

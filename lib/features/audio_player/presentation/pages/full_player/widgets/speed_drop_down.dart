@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 
 class SpeedDropdown extends StatelessWidget {
   final double currentSpeed;
@@ -16,10 +16,10 @@ class SpeedDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+    final onSurface = context.onSurface;
 
     return DropdownButton<double>(
       underline: SizedBox.shrink(),
-      dropdownColor: globalBackgroundColor,
       icon: SizedBox.shrink(),
       padding: EdgeInsets.zero,
       selectedItemBuilder: (context) {
@@ -28,12 +28,12 @@ class SpeedDropdown extends StatelessWidget {
             padding: EdgeInsets.all(4.r),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(width: 0.5.r, color: Colors.white),
+              border: Border.all(width: 0.5.r, color: onSurface),
             ),
             child: Center(
               child: Text(
                 '${speed}x',
-                style: TextStyles.titleSmall.copyWith(color: Colors.white),
+                style: TextStyles.titleSmall.copyWith(color: onSurface),
               ),
             ),
           );
@@ -46,7 +46,7 @@ class SpeedDropdown extends StatelessWidget {
               value: speed,
               child: Text(
                 '${speed}x',
-                style: TextStyles.titleSmall.copyWith(color: Colors.white),
+                style: TextStyles.titleSmall.copyWith(color: onSurface),
               ),
             );
           }).toList(),

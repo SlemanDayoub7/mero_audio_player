@@ -27,6 +27,11 @@ class SortOrderPlaybackWidget extends StatefulWidget {
 class _SortOrderPlaybackWidgetState extends State<SortOrderPlaybackWidget> {
   @override
   Widget build(BuildContext context) {
+    final onSurface = context.onSurface;
+    final dropdownBg =
+        Theme.of(context).brightness == Brightness.light
+            ? (globalBackgroundColor ?? Colors.black).withOpacity(0.06)
+            : globalBackgroundColor;
     return Row(
       mainAxisAlignment:
           !widget.showSortOrder!
@@ -40,15 +45,15 @@ class _SortOrderPlaybackWidgetState extends State<SortOrderPlaybackWidget> {
             : SizedBox(
               width: (0.25).sw,
               child: DropdownButton<SongSortType>(
-                dropdownColor: globalBackgroundColor,
+                dropdownColor: dropdownBg,
                 value: selectedSort,
-                iconEnabledColor: Colors.white,
+                iconEnabledColor: onSurface,
                 padding: EdgeInsets.zero,
                 isExpanded: true,
                 underline: SizedBox.shrink(),
                 hint: Text(
                   'ترتيب حسب',
-                  style: TextStyles.titleSmall.copyWith(color: Colors.white),
+                  style: TextStyles.titleSmall.copyWith(color: onSurface),
                   overflow: TextOverflow.ellipsis,
                 ),
                 items:
@@ -81,9 +86,7 @@ class _SortOrderPlaybackWidgetState extends State<SortOrderPlaybackWidget> {
                         value: type,
                         child: Text(
                           label,
-                          style: TextStyles.titleSmall.copyWith(
-                            color: Colors.white,
-                          ),
+                          style: TextStyles.titleSmall.copyWith(color: onSurface),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -105,9 +108,9 @@ class _SortOrderPlaybackWidgetState extends State<SortOrderPlaybackWidget> {
             : SizedBox(
               width: (0.25).sw,
               child: DropdownButton<OrderType>(
-                dropdownColor: globalBackgroundColor,
+                dropdownColor: dropdownBg,
                 value: orderType,
-                iconEnabledColor: Colors.white,
+                iconEnabledColor: onSurface,
                 isExpanded: true,
                 underline: SizedBox.shrink(),
                 items:
@@ -125,9 +128,7 @@ class _SortOrderPlaybackWidgetState extends State<SortOrderPlaybackWidget> {
                         value: type,
                         child: Text(
                           label,
-                          style: TextStyles.titleSmall.copyWith(
-                            color: Colors.white,
-                          ),
+                          style: TextStyles.titleSmall.copyWith(color: onSurface),
                           overflow: TextOverflow.ellipsis,
                         ),
                       );
@@ -155,6 +156,11 @@ class PlaybackModeDropDown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onSurface = context.onSurface;
+    final dropdownBg =
+        Theme.of(context).brightness == Brightness.light
+            ? (globalBackgroundColor ?? Colors.black).withOpacity(0.06)
+            : globalBackgroundColor;
     return BlocBuilder<AudioPlayerBloc, AudioPlayerState>(
       builder: (context, state) {
         return SizedBox(
@@ -162,14 +168,14 @@ class PlaybackModeDropDown extends StatelessWidget {
           child: DropdownButton<PlaybackMode>(
             value: state.playbackMode,
             underline: SizedBox.shrink(),
-            dropdownColor: globalBackgroundColor,
+            dropdownColor: dropdownBg,
             isExpanded: true,
             icon:
                 playbackMode == PlaybackMode.shuffle
-                    ? Assets.icons.shuffle.svg(color: Colors.white)
+                    ? Assets.icons.shuffle.svg(color: onSurface)
                     : playbackMode == PlaybackMode.repeatOne
-                    ? Assets.icons.repeateOne.svg(color: Colors.white)
-                    : Assets.icons.repeate.svg(color: Colors.white),
+                    ? Assets.icons.repeateOne.svg(color: onSurface)
+                    : Assets.icons.repeate.svg(color: onSurface),
             items:
                 PlaybackMode.values.map((type) {
                   String label;
@@ -189,9 +195,7 @@ class PlaybackModeDropDown extends StatelessWidget {
                     child: Text(
                       label,
                       maxLines: 2,
-                      style: TextStyles.titleSmall.copyWith(
-                        color: Colors.white,
-                      ),
+                      style: TextStyles.titleSmall.copyWith(color: onSurface),
                       overflow: TextOverflow.ellipsis,
                     ),
                   );

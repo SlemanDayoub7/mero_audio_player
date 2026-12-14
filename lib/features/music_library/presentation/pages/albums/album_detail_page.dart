@@ -60,100 +60,105 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
         }
         return true;
       },
-      child: Scaffold(
-        body: Stack(
-          children: [
-            AppGradientBackground(),
-            Column(
-              children: [
-                context.emptySizedHeightHigh,
-                Padding(
-                  padding: context.paddingLow,
-                  child: Center(
-                    child: Text(
-                      maxLines: 2,
-                      widget.album.album,
-                      textAlign: TextAlign.center,
-                      style: TextStyles.titleLarge.copyWith(
-                        color: Colors.white,
+      child: SafeArea(
+        top: false,
+
+        bottom: true,
+        child: Scaffold(
+          body: Stack(
+            children: [
+              AppGradientBackground(),
+              Column(
+                children: [
+                  context.emptySizedHeightHigh,
+                  Padding(
+                    padding: context.paddingLow,
+                    child: Center(
+                      child: Text(
+                        maxLines: 2,
+                        widget.album.album,
+                        textAlign: TextAlign.center,
+                        style: TextStyles.titleLarge.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                SortOrderPlaybackWidget(showSortOrder: false),
-                Expanded(
-                  child: BlocBuilder<AlbumListBloc, AlbumListState>(
-                    builder: (context, state) {
-                      if (state is SongsByAlbumLoading) {
-                        return AppCircularProgressIndicator();
-                      } else if (state is SongsByAlbumLoaded) {
-                        final songs = state.songs;
-                        if (songs.isEmpty) {
-                          return AppNoDataText();
+                  SortOrderPlaybackWidget(showSortOrder: false),
+                  Expanded(
+                    child: BlocBuilder<AlbumListBloc, AlbumListState>(
+                      builder: (context, state) {
+                        if (state is SongsByAlbumLoading) {
+                          return AppCircularProgressIndicator();
+                        } else if (state is SongsByAlbumLoaded) {
+                          final songs = state.songs;
+                          if (songs.isEmpty) {
+                            return AppNoDataText();
+                          }
+                          return ListView.builder(
+                            padding: EdgeInsets.only(
+                              bottom: selectionMode ? 184.h : 94.h,
+                            ),
+                            itemCount: songs.length,
+                            itemBuilder: (context, index) {
+                              final song = songs[index];
+                              audios = songs;
+                              playSource = PlaySource.album;
+                              return AudioWidget(
+                                audio: song,
+                                audios: songs,
+                                playSourceL: PlaySource.album,
+                                //  a: song.Album,
+                                selectionMode: selectionMode,
+                                isSelected: selected.contains(song),
+                                onDelete: () {
+                                  context.read<AlbumListBloc>().add(
+                                    FetchSongsByAlbumEvent(
+                                      albumName: song.album ?? '',
+                                    ),
+                                  );
+                                },
+                                onTap:
+                                    selectionMode
+                                        ? () => toggleSelection(song)
+                                        : null, // تشغيل عادي لو مش في وضع التحديد
+                                onLongPress: () {
+                                  setState(() {
+                                    selectionMode = true;
+                                    toggleSelection(song);
+                                  });
+                                },
+                              );
+                            },
+                          );
+                        } else if (state is SongsByAlbumError) {
+                          return AppErrorText(errorMessage: state.message);
                         }
-                        return ListView.builder(
-                          padding: EdgeInsets.only(
-                            bottom: selectionMode ? 184.h : 94.h,
-                          ),
-                          itemCount: songs.length,
-                          itemBuilder: (context, index) {
-                            final song = songs[index];
-                            audios = songs;
-                            playSource = PlaySource.album;
-                            return AudioWidget(
-                              audio: song,
-                              audios: songs,
-                              playSourceL: PlaySource.album,
-                              //  a: song.Album,
-                              selectionMode: selectionMode,
-                              isSelected: selected.contains(song),
-                              onDelete: () {
-                                context.read<AlbumListBloc>().add(
-                                  FetchSongsByAlbumEvent(
-                                    albumName: song.album ?? '',
-                                  ),
-                                );
-                              },
-                              onTap:
-                                  selectionMode
-                                      ? () => toggleSelection(song)
-                                      : null, // تشغيل عادي لو مش في وضع التحديد
-                              onLongPress: () {
-                                setState(() {
-                                  selectionMode = true;
-                                  toggleSelection(song);
-                                });
-                              },
-                            );
-                          },
-                        );
-                      } else if (state is SongsByAlbumError) {
-                        return AppErrorText(errorMessage: state.message);
-                      }
-                      return const SizedBox.shrink();
-                    },
+                        return const SizedBox.shrink();
+                      },
+                    ),
                   ),
+                ],
+              ),
+              if (selectionMode) ...[
+                SelectionModeRowWidget(
+                  onSelectAll: () {
+                    selected.length == audios.length
+                        ? selected.clear()
+                        : selected.addAll(audios);
+                    setState(() {});
+                  },
+
+                  selected: selected,
+                  audiosLength: audios.length,
                 ),
               ],
-            ),
-            if (selectionMode) ...[
-              SelectionModeRowWidget(
-                onSelectAll: () {
-                  selected.length == audios.length
-                      ? selected.clear()
-                      : selected.addAll(audios);
-                  setState(() {});
-                },
-
-                selected: selected,
-                audiosLength: audios.length,
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: CurrentAudioWidget(),
               ),
             ],
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: CurrentAudioWidget(),
-            ),
-          ],
+          ),
         ),
       ),
     );

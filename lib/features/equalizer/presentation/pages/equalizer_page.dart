@@ -34,49 +34,54 @@ class _EqualizerPageState extends State<EqualizerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: globalBackgroundColor,
-      appBar: GenericAppBar(title: LocaleKeys.equalizer.tr()),
-      body: ListView(
-        padding: context.paddingLow,
-        children: [
-          Card(
-            color: Colors.grey.shade900,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: SwitchListTile(
-              title: Text(
-                LocaleKeys.enable_custom_equalizer.tr(),
-                style: TextStyles.titleLarge.copyWith(color: Colors.white),
+    return SafeArea(
+      top: false,
+
+      bottom: true,
+      child: Scaffold(
+        backgroundColor: globalBackgroundColor,
+        appBar: GenericAppBar(title: LocaleKeys.equalizer.tr()),
+        body: ListView(
+          padding: context.paddingLow,
+          children: [
+            Card(
+              color: Colors.grey.shade900,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
-              value: enableCustomEQ,
-              activeColor: globalBackgroundColor,
-              thumbColor: const WidgetStatePropertyAll(Colors.white),
-              onChanged: (value) {
-                EqualizerFlutter.setEnabled(value);
-                setState(() {
-                  enableCustomEQ = value;
-                });
+              child: SwitchListTile(
+                title: Text(
+                  LocaleKeys.enable_custom_equalizer.tr(),
+                  style: TextStyles.titleLarge.copyWith(color: Colors.white),
+                ),
+                value: enableCustomEQ,
+                activeColor: globalBackgroundColor,
+                thumbColor: const WidgetStatePropertyAll(Colors.white),
+                onChanged: (value) {
+                  EqualizerFlutter.setEnabled(value);
+                  setState(() {
+                    enableCustomEQ = value;
+                  });
+                },
+              ),
+            ),
+            SizedBox(height: 20.h),
+            FutureBuilder<List<int>>(
+              future: EqualizerFlutter.getBandLevelRange(),
+              builder: (context, snapshot) {
+                return snapshot.connectionState == ConnectionState.done
+                    ? CustomEQ(
+                      enableCustomEQ,
+                      snapshot.data!,
+                      onChanged: () {
+                        setState(() {});
+                      },
+                    )
+                    : AppCircularProgressIndicator();
               },
             ),
-          ),
-          SizedBox(height: 20.h),
-          FutureBuilder<List<int>>(
-            future: EqualizerFlutter.getBandLevelRange(),
-            builder: (context, snapshot) {
-              return snapshot.connectionState == ConnectionState.done
-                  ? CustomEQ(
-                    enableCustomEQ,
-                    snapshot.data!,
-                    onChanged: () {
-                      setState(() {});
-                    },
-                  )
-                  : AppCircularProgressIndicator();
-            },
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

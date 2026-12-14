@@ -9,7 +9,7 @@ import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_circular_progress_indicator.dart';
 import 'package:mero_audio_player/core/widgets/app_error_text.dart';
 import 'package:mero_audio_player/core/widgets/app_no_data_text.dart';
-import 'package:mero_audio_player/features/music_library/domain/repositories/audio_repository.dart';
+import 'package:mero_audio_player/core/widgets/app_refresh_indicator.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/artist_list/artist_list_bloc.dart';
 import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/music_library/presentation/pages/artists/artist_detail_page.dart';
@@ -65,9 +65,7 @@ class _ArtistListPageState extends State<ArtistListPage> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      backgroundColor: globalBackgroundColor,
-      color: Colors.white,
+    return AppRefreshIndicator(
       onRefresh: () async {
         context.read<ArtistListBloc>().add(FetchArtistList());
       },

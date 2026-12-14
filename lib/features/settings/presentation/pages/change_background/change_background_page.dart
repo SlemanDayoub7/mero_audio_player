@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive/hive.dart';
 import 'package:lottie/lottie.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mero_audio_player/core/themes/app_theme.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/album_list/album_list_bloc.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/artist_list/artist_list_bloc.dart';
@@ -106,6 +107,7 @@ class _ChangeBackgroundPageState extends State<ChangeBackgroundPage> {
     globalBackgroundColor = selectedColor ?? Colors.black;
     globalBackgroundImagePath = selectedImage;
     globalLottiePath = selectedLottie;
+    notifyBackgroundChanged();
   }
 
   void toggleColor(Color color) {
@@ -157,77 +159,82 @@ class _ChangeBackgroundPageState extends State<ChangeBackgroundPage> {
         );
         return Future.value(true);
       },
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: AppBar(
-          iconTheme: IconThemeData(color: Colors.white),
-          title: Text(
-            LocaleKeys.changeBackground.tr(),
-            style: TextStyles.titleLarge.copyWith(color: Colors.white),
-          ),
-          backgroundColor: Colors.transparent,
-        ),
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            image:
-                selectedImage != null
-                    ? DecorationImage(
-                      image:
-                          selectedImage!.contains('assets')
-                              ? AssetImage(selectedImage!)
-                              : FileImage(File(selectedImage!))
-                                  as ImageProvider,
-                      fit: BoxFit.cover,
-                    )
-                    : null,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: gradientFromColor(selectedColor ?? Colors.black),
+      child: SafeArea(
+        top: false,
+
+        bottom: true,
+        child: Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(
+            iconTheme: IconThemeData(color: Colors.white),
+            title: Text(
+              LocaleKeys.changeBackground.tr(),
+              style: TextStyles.titleLarge.copyWith(color: Colors.white),
             ),
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 100.h),
-                  _buildSectionTitle(LocaleKeys.selectColor.tr()),
-                  SizedBox(height: 12.h),
-                  _buildColorPicker(),
-                  SizedBox(height: 24.h),
-                  _buildSectionTitle(LocaleKeys.selectImage.tr()),
-                  SizedBox(height: 12.h),
-                  _buildImageGrid(),
-                  SizedBox(height: 16.h),
-                  Center(
-                    child: ElevatedButton.icon(
-                      onPressed: pickDeviceImage,
-                      icon: Icon(Icons.photo_library, color: Colors.white),
-                      label: Text(
-                        LocaleKeys.selectImageFromDevice.tr(),
-                        style: TextStyles.bodyLarge.copyWith(
-                          color: Colors.white,
+            backgroundColor: Colors.transparent,
+          ),
+          body: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              image:
+                  selectedImage != null
+                      ? DecorationImage(
+                        image:
+                            selectedImage!.contains('assets')
+                                ? AssetImage(selectedImage!)
+                                : FileImage(File(selectedImage!))
+                                    as ImageProvider,
+                        fit: BoxFit.cover,
+                      )
+                      : null,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: gradientFromColor(selectedColor ?? Colors.black),
+              ),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(16.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 100.h),
+                    _buildSectionTitle(LocaleKeys.selectColor.tr()),
+                    SizedBox(height: 12.h),
+                    _buildColorPicker(),
+                    SizedBox(height: 24.h),
+                    _buildSectionTitle(LocaleKeys.selectImage.tr()),
+                    SizedBox(height: 12.h),
+                    _buildImageGrid(),
+                    SizedBox(height: 16.h),
+                    Center(
+                      child: ElevatedButton.icon(
+                        onPressed: pickDeviceImage,
+                        icon: Icon(Icons.photo_library, color: Colors.white),
+                        label: Text(
+                          LocaleKeys.selectImageFromDevice.tr(),
+                          style: TextStyles.bodyLarge.copyWith(
+                            color: Colors.white,
+                          ),
                         ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black87,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 24.w,
-                          vertical: 12.h,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.r),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black87,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 24.w,
+                            vertical: 12.h,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: 24.h),
-                  _buildSectionTitle(LocaleKeys.select_player_background.tr()),
-                  SizedBox(height: 12.h),
-                  _buildLottiePicker(),
-                ],
+                    SizedBox(height: 24.h),
+                    _buildSectionTitle(LocaleKeys.select_player_background.tr()),
+                    SizedBox(height: 12.h),
+                    _buildLottiePicker(),
+                  ],
+                ),
               ),
             ),
           ),

@@ -7,5 +7,11 @@ class HiveBoxes {
   static const orderType = 'orderType';
   static const recentlyPlayed = 'recentlyPlayedBox';
   static const lastPlayed = 'lastPlayed';
+  static const playCounts = 'playCounts';
   static const locale = 'locale';
+  static const themeMode = 'themeMode';
+  static const session = 'sessionBox';
+  static const sessionPlaylist = 'sessionPlaylist';
+  static const sessionIndex = 'sessionIndex';
+  static const sessionPosition = 'sessionPosition';
 }

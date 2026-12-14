@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 
 class SearchField extends StatefulWidget {
@@ -37,21 +38,22 @@ class _SearchFieldState extends State<SearchField> {
 
   @override
   Widget build(BuildContext context) {
+    final onSurface = context.onSurface;
     return Container(
       height: 45.h,
       margin: EdgeInsets.only(right: 8.w, left: 8.w),
       decoration: BoxDecoration(
-        color: Colors.grey.withOpacity(0.4),
-        borderRadius: BorderRadius.circular(10),
+        color: context.surfaceTone,
+        borderRadius: BorderRadius.circular(14.r),
       ),
 
       child: TextField(
-        cursorColor: Colors.white,
+        cursorColor: onSurface,
         controller: widget.controller,
         onTapOutside: (event) {
           FocusManager.instance.primaryFocus?.unfocus();
         },
-        style: TextStyles.titleMedium.copyWith(color: Colors.white),
+        style: TextStyles.titleMedium.copyWith(color: onSurface),
         onChanged: _onSearchChanged,
         decoration: InputDecoration(
           enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
@@ -59,9 +61,11 @@ class _SearchFieldState extends State<SearchField> {
           focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
           contentPadding: EdgeInsets.all(5.r),
           hintText: widget.hintText,
-          hintStyle: TextStyles.titleMedium.copyWith(color: Colors.white),
-          prefixIcon: Icon(Icons.search, color: Colors.white),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          hintStyle: TextStyles.titleMedium.copyWith(
+            color: context.onSurfaceMuted,
+          ),
+          prefixIcon: Icon(Icons.search, color: onSurface),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
     );

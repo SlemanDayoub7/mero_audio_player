@@ -15,8 +15,8 @@ import 'package:mero_audio_player/core/constants/hive_boxes.dart';
 
 import 'package:mero_audio_player/core/localization/languages.dart';
 import 'package:mero_audio_player/core/localization/locale_cubit.dart';
+import 'package:mero_audio_player/core/themes/app_theme.dart';
 import 'package:mero_audio_player/features/splash/splash_page.dart';
-import 'package:mero_audio_player/gen/fonts.gen.dart';
 
 import 'package:on_audio_query/on_audio_query.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -58,6 +58,11 @@ void main() async {
 
   var box = await Hive.openBox(HiveBoxes.settings);
   String? savedLangCode = box.get(HiveBoxes.locale);
+  final savedThemeMode = box.get(HiveBoxes.themeMode);
+  if (savedThemeMode != null) {
+    themeModeNotifier.value =
+        savedThemeMode == 'light' ? ThemeMode.light : ThemeMode.dark;
+  }
 
   runApp(
     EasyLocalization(
@@ -121,14 +126,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               minTextAdapt: true,
               splitScreenMode: true,
               builder: (context, child) {
-                return MaterialApp(
-                  debugShowCheckedModeBanner: false,
-                  title: AppConstants.appTitle,
-                  supportedLocales: context.supportedLocales,
-                  localizationsDelegates: context.localizationDelegates,
-                  locale: locale,
-                  theme: ThemeData(fontFamily: FontFamily.changa),
-                  home: SplashPage(),
+                return ListenableBuilder(
+                  listenable: Listenable.merge([
+                    backgroundColorNotifier,
+                    themeModeNotifier,
+                  ]),
+                  builder: (context, _) {
+                    final bg = backgroundColorNotifier.value;
+                    return MaterialApp(
+                      debugShowCheckedModeBanner: false,
+                      title: AppConstants.appTitle,
+                      supportedLocales: context.supportedLocales,
+                      localizationsDelegates: context.localizationDelegates,
+                      locale: locale,
+                      theme: AppTheme.light(bg),
+                      darkTheme: AppTheme.dark(bg),
+                      themeMode: themeModeNotifier.value,
+                      home: SplashPage(),
+                    );
+                  },
                 );
               },
             ),

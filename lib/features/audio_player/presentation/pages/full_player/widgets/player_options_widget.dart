@@ -2,9 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/equalizer/presentation/pages/equalizer_page.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/pages/full_player/widgets/audios_bottom_sheet.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/pages/full_player/widgets/speed_drop_down.dart';
@@ -20,6 +20,7 @@ class PlayerOptionsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onSurface = context.onSurface;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -62,7 +63,6 @@ class PlayerOptionsWidget extends StatelessWidget {
           child: Center(
             child: DropdownButton<PlaybackMode>(
               underline: const SizedBox.shrink(),
-              dropdownColor: globalBackgroundColor,
               value: playbackMode,
               menuWidth: 0.30.sw,
               selectedItemBuilder: (context) {
@@ -70,19 +70,19 @@ class PlayerOptionsWidget extends StatelessWidget {
                   switch (type) {
                     case PlaybackMode.shuffle:
                       return Assets.icons.shuffle.svg(
-                        color: Colors.white,
+                        color: onSurface,
                         width: 25.sp,
                         height: 25.sp,
                       );
                     case PlaybackMode.repeatOne:
                       return Assets.icons.repeateOne.svg(
-                        color: Colors.white,
+                        color: onSurface,
                         width: 25.sp,
                         height: 25.sp,
                       );
                     case PlaybackMode.repeatAll:
                       return Assets.icons.repeate.svg(
-                        color: Colors.white,
+                        color: onSurface,
                         width: 25.sp,
                         height: 25.sp,
                       );
@@ -109,7 +109,7 @@ class PlayerOptionsWidget extends StatelessWidget {
                       child: Text(
                         label,
                         style: TextStyles.bodyLarge.copyWith(
-                          color: Colors.white,
+                          color: onSurface,
                         ),
                       ),
                     );
@@ -129,7 +129,7 @@ class PlayerOptionsWidget extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: InkWell(
               child: Assets.icons.musicLibrary.svg(
-                color: Colors.white,
+                color: onSurface,
 
                 width: 25.sp,
                 height: 25.sp,

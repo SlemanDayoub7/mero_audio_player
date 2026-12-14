@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:marquee/marquee.dart';
+import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 
 class AudioTitleMarquee extends StatelessWidget {
@@ -16,7 +17,7 @@ class AudioTitleMarquee extends StatelessWidget {
 
       child: Marquee(
         text: audioTitle,
-        style: TextStyles.displayLarge.copyWith(color: Colors.white),
+        style: TextStyles.displayLarge.copyWith(color: context.onSurface),
         scrollAxis: Axis.horizontal,
         blankSpace: 200.w,
 

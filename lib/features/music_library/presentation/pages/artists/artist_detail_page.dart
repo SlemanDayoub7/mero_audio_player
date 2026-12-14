@@ -59,100 +59,105 @@ class _ArtistDetailPageState extends State<ArtistDetailPage> {
         }
         return true;
       },
-      child: Scaffold(
-        body: Stack(
-          children: [
-            AppGradientBackground(),
-            Column(
-              children: [
-                context.emptySizedHeightHigh,
-                Padding(
-                  padding: context.paddingLow,
-                  child: Center(
-                    child: Text(
-                      maxLines: 2,
-                      widget.artist.artist,
-                      textAlign: TextAlign.center,
-                      style: TextStyles.titleLarge.copyWith(
-                        color: Colors.white,
+      child: SafeArea(
+        top: false,
+
+        bottom: true,
+        child: Scaffold(
+          body: Stack(
+            children: [
+              AppGradientBackground(),
+              Column(
+                children: [
+                  context.emptySizedHeightHigh,
+                  Padding(
+                    padding: context.paddingLow,
+                    child: Center(
+                      child: Text(
+                        maxLines: 2,
+                        widget.artist.artist,
+                        textAlign: TextAlign.center,
+                        style: TextStyles.titleLarge.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                SortOrderPlaybackWidget(showSortOrder: false),
-                Expanded(
-                  child: BlocBuilder<ArtistListBloc, ArtistListState>(
-                    builder: (context, state) {
-                      if (state is SongsByArtistLoading) {
-                        return AppCircularProgressIndicator();
-                      } else if (state is SongsByArtistLoaded) {
-                        final songs = state.songs;
-                        if (songs.isEmpty) {
-                          return AppNoDataText();
+                  SortOrderPlaybackWidget(showSortOrder: false),
+                  Expanded(
+                    child: BlocBuilder<ArtistListBloc, ArtistListState>(
+                      builder: (context, state) {
+                        if (state is SongsByArtistLoading) {
+                          return AppCircularProgressIndicator();
+                        } else if (state is SongsByArtistLoaded) {
+                          final songs = state.songs;
+                          if (songs.isEmpty) {
+                            return AppNoDataText();
+                          }
+                          return ListView.builder(
+                            padding: EdgeInsets.only(
+                              bottom: selectionMode ? 184.h : 94.h,
+                            ),
+                            itemCount: songs.length,
+                            itemBuilder: (context, index) {
+                              final song = songs[index];
+                              audios = songs;
+                              playSource = PlaySource.artist;
+                              return AudioWidget(
+                                audio: song,
+                                audios: songs,
+                                playSourceL: PlaySource.artist,
+                                artist: song.artist,
+                                selectionMode: selectionMode,
+                                isSelected: selected.contains(song),
+                                onDelete: () {
+                                  context.read<ArtistListBloc>().add(
+                                    FetchSongsByArtistEvent(
+                                      artistName: song.artist ?? '',
+                                    ),
+                                  );
+                                },
+                                onTap:
+                                    selectionMode
+                                        ? () => toggleSelection(song)
+                                        : null, // تشغيل عادي لو مش في وضع التحديد
+                                onLongPress: () {
+                                  setState(() {
+                                    selectionMode = true;
+                                    toggleSelection(song);
+                                  });
+                                },
+                              );
+                            },
+                          );
+                        } else if (state is SongsByArtistError) {
+                          return AppErrorText(errorMessage: state.message);
                         }
-                        return ListView.builder(
-                          padding: EdgeInsets.only(
-                            bottom: selectionMode ? 184.h : 94.h,
-                          ),
-                          itemCount: songs.length,
-                          itemBuilder: (context, index) {
-                            final song = songs[index];
-                            audios = songs;
-                            playSource = PlaySource.artist;
-                            return AudioWidget(
-                              audio: song,
-                              audios: songs,
-                              playSourceL: PlaySource.artist,
-                              artist: song.artist,
-                              selectionMode: selectionMode,
-                              isSelected: selected.contains(song),
-                              onDelete: () {
-                                context.read<ArtistListBloc>().add(
-                                  FetchSongsByArtistEvent(
-                                    artistName: song.artist ?? '',
-                                  ),
-                                );
-                              },
-                              onTap:
-                                  selectionMode
-                                      ? () => toggleSelection(song)
-                                      : null, // تشغيل عادي لو مش في وضع التحديد
-                              onLongPress: () {
-                                setState(() {
-                                  selectionMode = true;
-                                  toggleSelection(song);
-                                });
-                              },
-                            );
-                          },
-                        );
-                      } else if (state is SongsByArtistError) {
-                        return AppErrorText(errorMessage: state.message);
-                      }
-                      return const SizedBox.shrink();
-                    },
+                        return const SizedBox.shrink();
+                      },
+                    ),
                   ),
+                ],
+              ),
+              if (selectionMode) ...[
+                SelectionModeRowWidget(
+                  onSelectAll: () {
+                    selected.length == audios.length
+                        ? selected.clear()
+                        : selected.addAll(audios);
+                    setState(() {});
+                  },
+
+                  selected: selected,
+                  audiosLength: audios.length,
                 ),
               ],
-            ),
-            if (selectionMode) ...[
-              SelectionModeRowWidget(
-                onSelectAll: () {
-                  selected.length == audios.length
-                      ? selected.clear()
-                      : selected.addAll(audios);
-                  setState(() {});
-                },
-
-                selected: selected,
-                audiosLength: audios.length,
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: CurrentAudioWidget(),
               ),
             ],
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: CurrentAudioWidget(),
-            ),
-          ],
+          ),
         ),
       ),
     );

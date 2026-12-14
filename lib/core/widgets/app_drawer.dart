@@ -2,9 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hive/hive.dart';
 
+import 'package:mero_audio_player/core/constants/hive_boxes.dart';
+import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/localization/languages.dart';
-
+import 'package:mero_audio_player/core/themes/app_theme.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 
 import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
@@ -25,211 +28,174 @@ class AppDrawer extends StatelessWidget {
     this.onAboutUs,
   }) : super(key: key);
 
+  Future<void> _toggleThemeMode() async {
+    final isDark = themeModeNotifier.value == ThemeMode.dark;
+    themeModeNotifier.value = isDark ? ThemeMode.light : ThemeMode.dark;
+    final box = Hive.box(HiveBoxes.settings);
+    await box.put(
+      HiveBoxes.themeMode,
+      themeModeNotifier.value == ThemeMode.dark ? 'dark' : 'light',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Drawer(
-      child: Container(
-        width: 0.8.sw,
-        decoration: BoxDecoration(
-          color: globalBackgroundColor,
-          // gradient: gradientFromColor(globalBackgroundColor ?? Colors.black),
-        ), // You can change this to any dark bg color
-        padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
-        child: Column(
-          spacing: 20.h,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 24.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    final accent = context.colors.primary;
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeModeNotifier,
+      builder: (context, mode, _) {
+        final isDark = mode == ThemeMode.dark;
+        return Drawer(
+          child: Container(
+            width: 0.8.sw,
+            decoration: BoxDecoration(
+              gradient: gradientFromColor(
+                globalBackgroundColor ?? Colors.black,
+              ),
+            ),
+            padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+            child: Column(
+              spacing: 18.h,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(100.r),
-                  child: Assets.images.logo.image(width: 100.w, height: 100.w),
+                SizedBox(height: 24.h),
+                Center(
+                  child: Container(
+                    padding: EdgeInsets.all(14.r),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.08),
+                      border: Border.all(
+                        color: accent.withOpacity(0.4),
+                        width: 2,
+                      ),
+                    ),
+                    child: Assets.images.logo.image(
+                      width: 96.w,
+                      height: 96.w,
+                    ),
+                  ),
                 ),
-                Text(
-                  'Mero Audio Player',
-                  style: TextStyles.titleLarge.copyWith(color: Colors.white),
+                SizedBox(height: 4.h),
+                Center(
+                  child: Text(
+                    'Mero Audio Player',
+                    style: TextStyles.titleLarge.copyWith(color: Colors.white),
+                  ),
+                ),
+                SizedBox(height: 6.h),
+
+                _DrawerItem(
+                  icon: Icons.photo_library_outlined,
+                  label: LocaleKeys.changeBackground.tr(),
+                  onTap: onChangeBackground,
+                ),
+                _DrawerItem(
+                  icon: Icons.privacy_tip_outlined,
+                  label: LocaleKeys.privacyPolicy.tr(),
+                  onTap: onPrivacyPolicy,
+                ),
+                _DrawerItem(
+                  icon: Icons.info_outline,
+                  label: LocaleKeys.aboutUs.tr(),
+                  onTap: onAboutUs,
+                ),
+
+                Spacer(),
+
+                // مبدّل الوضع الفاتح/الداكن
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 10.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        isDark ? Icons.dark_mode : Icons.light_mode,
+                        color: Colors.white,
+                        size: 22.sp,
+                      ),
+                      SizedBox(width: 14.w),
+                      Expanded(
+                        child: Text(
+                          isDark ? 'الوضع الداكن' : 'الوضع الفاتح',
+                          style: TextStyles.bodyLarge.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      Switch(
+                        value: !isDark,
+                        onChanged: (_) => _toggleThemeMode(),
+                      ),
+                    ],
+                  ),
+                ),
+
+                Center(
+                  child: CompactLanguageDropdown(),
+                ),
+
+                Padding(
+                  padding: EdgeInsets.only(bottom: 8.h),
+                  child: Center(
+                    child: Text(
+                      "© 2025 SLEMAN DAYOUB",
+                      style: TextStyles.bodySmall.copyWith(
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-            SizedBox(height: 10.h), CompactLanguageDropdown(),
-            // LanguageSwitcher(
-            //   isEnglishSelected: context.locale.languageCode == 'en',
-            //   onChanged: (selected) async {
-            //     final newLocale =
-            //         context.locale.languageCode == 'ar'
-            //             ? const Locale('en')
-            //             : const Locale('ar');
-            //     context.setLocale(newLocale);
-            //     context.read<LocaleCubit>().changeLocale(newLocale);
-            //     var box = await Hive.openBox('settings');
-            //     await box.put('locale', newLocale.languageCode);
-            //     context.read<PlaylistBloc>().add(LoadPlaylists());
-            //     context.read<ArtistListBloc>().add(FetchArtistList());
-            //     context.read<AudioListBloc>().add(FetchAudioList());
-            //     context.read<AlbumListBloc>().add(FetchAlbumList());
-            //     Navigator.of(context).pushReplacement(
-            //       MaterialPageRoute(builder: (context) => MainScreen()),
-            //     );
-
-            //     // context.router.pushAndPopUntil(
-            //     //   SplashRoute(),
-            //     //   predicate: (route) => false,
-            //     // );
-            //     // context.read<AuthBloc>().add(GetLoggedUser());
-            //   },
-            // ),
-            InkWell(
-              onTap: onChangeBackground,
-              child: Row(
-                children: [
-                  Icon(Icons.format_paint, size: 24.sp, color: Colors.white),
-                  SizedBox(width: 20.w),
-                  Expanded(
-                    child: Text(
-                      LocaleKeys.changeBackground.tr(),
-                      style: TextStyles.titleLarge.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // ListTile(
-            //   leading: Icon(Icons.language, size: 24.sp, color: Colors.white),
-            //   title: Text(
-            //     "تغيير اللغة",
-            //     style: TextStyles.titleLarge.copyWith(color: Colors.white),
-            //   ),
-            //   onTap: onChangeLanguage,
-            // ),
-            InkWell(
-              onTap: onPrivacyPolicy,
-              child: Row(
-                children: [
-                  Icon(Icons.privacy_tip, size: 24.sp, color: Colors.white),
-                  SizedBox(width: 20.w),
-                  Expanded(
-                    child: Text(
-                      LocaleKeys.privacyPolicy.tr(),
-                      style: TextStyles.titleLarge.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            InkWell(
-              onTap: onAboutUs,
-              child: Row(
-                children: [
-                  Icon(Icons.info, size: 24.sp, color: Colors.white),
-                  SizedBox(width: 20.w),
-                  Expanded(
-                    child: Text(
-                      LocaleKeys.aboutUs.tr(),
-                      style: TextStyles.titleLarge.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Spacer(),
-            Padding(
-              padding: EdgeInsets.only(bottom: 20.h),
-              child: Text(
-                "© 2025 SLEMAN DAYOUB",
-                style: TextStyles.displayMedium.copyWith(color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
 
-class LanguageSwitcher extends StatelessWidget {
-  final bool isEnglishSelected;
-  final Function(bool) onChanged;
-
-  const LanguageSwitcher({
-    super.key,
-    required this.isEnglishSelected,
-    required this.onChanged,
+class _DrawerItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Function()? onTap;
+  const _DrawerItem({
+    required this.icon,
+    required this.label,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 170.w,
-      height: 60.h,
-      padding: EdgeInsets.all(3.r),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.black),
-        color: globalBackgroundColor,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GestureDetector(
-            onTap: () => onChanged(false),
-            child: Container(
-              height: 60.h,
-              width: 80.w,
-              padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                color:
-                    !isEnglishSelected
-                        ? Colors.white.withOpacity(0.7)
-                        : Colors.transparent,
-                borderRadius: BorderRadius.circular(30.r),
-              ),
-              child: Center(
-                child: Text(
-                  'العربية',
-                  style: TextStyles.bodyMedium.copyWith(
-                    color: !isEnglishSelected ? Colors.black : Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16.r),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.06),
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 22.sp, color: Colors.white),
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyles.titleMedium.copyWith(color: Colors.white),
               ),
             ),
-          ),
-          GestureDetector(
-            onTap: () => onChanged(true),
-            child: Container(
-              width: 80.w,
-              height: 60.h,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-              decoration: BoxDecoration(
-                color:
-                    isEnglishSelected
-                        ? Colors.white.withOpacity(0.3)
-                        : Colors.transparent,
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: Center(
-                child: Text(
-                  'EN',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
