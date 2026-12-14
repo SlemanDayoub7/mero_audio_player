@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mero_audio_player/core/constants/app_constants.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
@@ -15,11 +14,6 @@ import 'package:mero_audio_player/features/music_library/presentation/pages/arti
 import 'package:mero_audio_player/features/music_library/presentation/pages/audios/audios_page.dart';
 import 'package:mero_audio_player/features/playlist/presentation/pages/playlist_page.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/current_audio_widget.dart';
-import 'package:mero_audio_player/features/audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
-import 'package:mero_audio_player/features/lyrics/presentation/bloc/lyrics_bloc.dart';
-import 'package:mero_audio_player/features/lyrics/presentation/bloc/lyrics_event.dart';
-import 'package:mero_audio_player/features/lyrics/presentation/pages/lyrics_page.dart';
-import 'package:mero_audio_player/features/lyrics/presentation/widgets/lyrics_fab_button.dart';
 import 'package:mero_audio_player/features/settings/presentation/pages/info/privacy_policy_page.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 import 'core/services/update_service.dart';
@@ -119,43 +113,6 @@ class _MainScreenState extends State<MainScreen>
       default:
         return LocaleKeys.albums.tr();
     }
-  }
-
-  /// Opens the lyrics page for the song that is currently playing.
-  void _showLyrics() {
-    final currentSong = context.read<AudioPlayerBloc>().state.current;
-
-    if (currentSong == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(LocaleKeys.noSongPlaying.tr()),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-      return;
-    }
-
-    final duration = Duration(milliseconds: currentSong.duration ?? 0);
-
-    context.read<LyricsBloc>().add(
-      FetchLyricsEvent(
-        title: currentSong.title,
-        artist: currentSong.artistOrUnknown,
-        duration: duration,
-      ),
-    );
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder:
-            (context) => LyricsPage(
-              songTitle: currentSong.title,
-              songArtist: currentSong.artistOrUnknown,
-              songDuration: duration,
-            ),
-      ),
-    );
   }
 
   @override
@@ -354,12 +311,6 @@ class _MainScreenState extends State<MainScreen>
               ),
             ],
           ),
-          // Lyrics FAB Button
-          floatingActionButton: LyricsFABButton(
-            onPressed: _showLyrics,
-            isLoading: false,
-          ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
         ),
       ),
     );

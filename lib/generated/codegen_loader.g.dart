@@ -2,7 +2,7 @@
 
 // ignore_for_file: constant_identifier_names
 
-abstract class  LocaleKeys {
+abstract class LocaleKeys {
   static const about_us_title = 'about_us_title';
   static const about_us_header = 'about_us_header';
   static const about_us_intro = 'about_us_intro';
@@ -75,7 +75,8 @@ abstract class  LocaleKeys {
   static const files_deleted_success = 'files_deleted_success';
   static const albums = 'albums';
   static const folders = 'folders';
-  static const file_will_be_removed_from_playlist = 'file_will_be_removed_from_playlist';
+  static const file_will_be_removed_from_playlist =
+      'file_will_be_removed_from_playlist';
   static const file_removed_from_playlist = 'file_removed_from_playlist';
   static const favorite = 'favorite';
   static const file_removed_from_favorites = 'file_removed_from_favorites';
@@ -136,7 +137,8 @@ abstract class  LocaleKeys {
   static const selectImageFromDevice = 'selectImageFromDevice';
   static const save = 'save';
   static const currentAudioWillBeRingtone = 'currentAudioWillBeRingtone';
-  static const currentAudioWillBeNotificationTone = 'currentAudioWillBeNotificationTone';
+  static const currentAudioWillBeNotificationTone =
+      'currentAudioWillBeNotificationTone';
   static const audioAddedToList = 'audioAddedToList';
   static const playlistWillBeDeleted = 'playlistWillBeDeleted';
   static const playlistDeleted = 'playlistDeleted';
@@ -148,15 +150,10 @@ abstract class  LocaleKeys {
   static const delete_success = 'delete_success';
   static const delete = 'delete';
   static const confirm = 'confirm';
-  static const noLyricsAvailable = 'noLyricsAvailable';
-  static const lyricsError = 'lyricsError';
   static const ok = 'ok';
   static const deselect_all = 'deselect_all';
   static const share_audio_clips = 'share_audio_clips';
   static const playlist_created = 'playlist_created';
   static const most_played = 'most_played';
   static const recently_added = 'recently_added';
-
-  static const noSongPlaying = 'noSongPlaying';
-
 }

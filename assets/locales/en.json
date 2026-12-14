@@ -149,8 +149,5 @@
     "share_audio_clips": "Share Audio Clips",
     "playlist_created": "Playlist created successfully",
     "most_played": "Most Played",
-    "recently_added": "Recently Added",
-    "noSongPlaying": "No song is currently playing",
-    "noLyricsAvailable": "No lyrics available",
-    "lyricsError": "Error loading lyrics"
+    "recently_added": "Recently Added"
 }
