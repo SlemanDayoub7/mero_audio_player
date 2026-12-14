@@ -148,9 +148,15 @@ abstract class  LocaleKeys {
   static const delete_success = 'delete_success';
   static const delete = 'delete';
   static const confirm = 'confirm';
+  static const noLyricsAvailable = 'noLyricsAvailable';
+  static const lyricsError = 'lyricsError';
   static const ok = 'ok';
   static const deselect_all = 'deselect_all';
   static const share_audio_clips = 'share_audio_clips';
   static const playlist_created = 'playlist_created';
+  static const most_played = 'most_played';
+  static const recently_added = 'recently_added';
+
+  static const noSongPlaying = 'noSongPlaying';
 
 }

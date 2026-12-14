@@ -147,5 +147,10 @@
     "ok": "موافق",
     "deselect_all": "إلغاء تحديد الكل",
     "share_audio_clips": "مشاركة مقاطع صوتية",
-    "playlist_created": "تم إنشاء قائمة تشغيل بالاسم"
+    "playlist_created": "تم إنشاء قائمة تشغيل بالاسم",
+    "most_played": "الأكثر تشغيلاً",
+    "recently_added": "الأحدث إضافة",
+    "noSongPlaying": "لا توجد أغنية قيد التشغيل",
+    "noLyricsAvailable": "لا تتوفر كلمات الأغنية",
+    "lyricsError": "حدث خطأ أثناء تحميل الكلمات"
 }

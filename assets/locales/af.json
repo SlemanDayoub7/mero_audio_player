@@ -147,5 +147,10 @@
     "ok": "OK",
     "deselect_all": "Kies Alles Af",
     "share_audio_clips": "Deel Klankknipsels",
-    "playlist_created": "Speellys suksesvol geskep"
+    "playlist_created": "Speellys suksesvol geskep",
+    "most_played": "Most Played",
+    "recently_added": "Recently Added",
+    "noSongPlaying": "Geen liedjie speel tans nie",
+    "noLyricsAvailable": "Geen lirieke beskikbaar nie",
+    "lyricsError": "Fout met die laai van lirieke"
 }
