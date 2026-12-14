@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -8,7 +11,10 @@ plugins {
 android {
     namespace = "com.example.mero_audio_player"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973"
+    // Kept in sync with the Flutter SDK default (and with mero_focus) so the app
+    // and every plugin build against the same NDK, avoiding version mismatch
+    // warnings and duplicated native builds.
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -21,7 +27,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.mero_audio_player"
+        applicationId = "com.sleman.mero_audio_player"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 24
@@ -29,12 +35,26 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
+
+    // Release signing. The keystore and its passwords live outside git
+    // (android/key.properties + android/app/my-release-key.jks). Without that
+    // file the release build falls back to the debug key so `flutter run
+    // --release` still works; publishing builds must have it.
+    val keystoreProperties = Properties()
+    val keystorePropertiesFile = rootProject.file("key.properties")
+    val hasReleaseKeystore = keystorePropertiesFile.exists()
+    if (hasReleaseKeystore) {
+        FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+    }
+
     signingConfigs {
-        create("release") {
-            storeFile = file("my-release-key.jks")
-            storePassword = "abc123@@@"   // the password you entered
-            keyAlias = "my-key-alias"                // the alias you used
-            keyPassword = "abc123@@@"      // usually same as storePassword
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
         }
     }
 
@@ -45,7 +65,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
         getByName("debug") {
             isMinifyEnabled = false

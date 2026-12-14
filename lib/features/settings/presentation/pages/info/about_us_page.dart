@@ -150,21 +150,21 @@ class AboutUsPage extends StatelessWidget {
                   ),
                   onTap: () => _launchUrl(LocaleKeys.telegram_url.tr()),
                 ),
-                ListTile(
-                  leading: const Icon(
-                    Icons.email,
-                    color: Colors.lightBlueAccent,
-                  ),
-                  title: Text(
-                    LocaleKeys.email.tr(),
-                    style: TextStyles.bodyLarge.copyWith(
-                      decoration: TextDecoration.underline,
-                      color: Colors.lightBlueAccent,
-                    ),
-                  ),
-                  onTap: () => _launchUrl("mailto:${LocaleKeys.email.tr()}"),
-                ),
-                SizedBox(height: 8.h),
+                // ListTile(
+                //   leading: const Icon(
+                //     Icons.email,
+                //     color: Colors.lightBlueAccent,
+                //   ),
+                //   title: Text(
+                //     LocaleKeys.email.tr(),
+                //     style: TextStyles.bodyLarge.copyWith(
+                //       decoration: TextDecoration.underline,
+                //       color: Colors.lightBlueAccent,
+                //     ),
+                //   ),
+                //   onTap: () => _launchUrl("mailto:${LocaleKeys.email.tr()}"),
+                // ),
+                // SizedBox(height: 8.h),
 
                 // /// Email
                 // SelectableText(
