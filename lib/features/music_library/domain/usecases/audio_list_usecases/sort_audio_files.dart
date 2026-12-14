@@ -1,4 +1,5 @@
 // features/music_library/domain/usecases/sort_audio_files.dart
+import 'package:mero_audio_player/core/services/media_query_stats.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
@@ -8,38 +9,54 @@ class SortAudioFiles {
     required SongSortType sortType,
     required OrderType orderType,
   }) {
-    List<AudioFile> sortedList = List.from(audios);
+    MediaQueryStats.sortCalls++;
 
+    List<AudioFile> sortedList;
     switch (sortType) {
       case SongSortType.ARTIST:
-        sortedList.sort(
-          (a, b) => a.artistOrUnknown.toLowerCase().compareTo(
-            b.artistOrUnknown.toLowerCase(),
-          ),
+        MediaQueryStats.sortLowercaseOps += audios.length;
+        sortedList = _sortByString(
+          audios,
+          (audio) => audio.artistOrUnknown.toLowerCase(),
         );
         break;
       case SongSortType.DATE_ADDED:
-        sortedList.sort((a, b) => a.dateAdded!.compareTo(b.dateAdded!));
+        sortedList = List<AudioFile>.from(audios);
+        sortedList.sort((a, b) {
+          MediaQueryStats.sortComparatorCalls++;
+          return (a.dateAdded ?? 0).compareTo(b.dateAdded ?? 0);
+        });
         break;
       case SongSortType.TITLE:
-        sortedList.sort(
-          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        MediaQueryStats.sortLowercaseOps += audios.length;
+        sortedList = _sortByString(
+          audios,
+          (audio) => audio.title.toLowerCase(),
         );
         break;
       case SongSortType.ALBUM:
-        sortedList.sort(
-          (a, b) => a.albumOrUnknown.toLowerCase().compareTo(
-            b.albumOrUnknown.toLowerCase(),
-          ),
+        MediaQueryStats.sortLowercaseOps += audios.length;
+        sortedList = _sortByString(
+          audios,
+          (audio) => audio.albumOrUnknown.toLowerCase(),
         );
         break;
       case SongSortType.DURATION:
-        sortedList.sort((a, b) => a.duration!.compareTo(b.duration!));
+        sortedList = List<AudioFile>.from(audios);
+        sortedList.sort((a, b) {
+          MediaQueryStats.sortComparatorCalls++;
+          return (a.duration ?? 0).compareTo(b.duration ?? 0);
+        });
         break;
       case SongSortType.SIZE:
-        sortedList.sort((a, b) => a.size!.compareTo(b.size!));
+        sortedList = List<AudioFile>.from(audios);
+        sortedList.sort((a, b) {
+          MediaQueryStats.sortComparatorCalls++;
+          return (a.size ?? 0).compareTo(b.size ?? 0);
+        });
         break;
       case SongSortType.DISPLAY_NAME:
+        sortedList = List<AudioFile>.from(audios);
         break;
     }
 
@@ -48,5 +65,22 @@ class SortAudioFiles {
     }
 
     return sortedList;
+  }
+
+  /// Lowercases the sort key once per song, then sorts on the prepared keys.
+  List<AudioFile> _sortByString(
+    List<AudioFile> audios,
+    String Function(AudioFile) keyOf,
+  ) {
+    final decorated = <({AudioFile audio, String key})>[
+      for (final audio in audios) (audio: audio, key: keyOf(audio)),
+    ];
+
+    decorated.sort((a, b) {
+      MediaQueryStats.sortComparatorCalls++;
+      return a.key.compareTo(b.key);
+    });
+
+    return [for (final entry in decorated) entry.audio];
   }
 }

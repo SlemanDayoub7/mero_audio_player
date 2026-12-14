@@ -6,6 +6,7 @@ import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_circular_progress_indicator.dart';
 import 'package:mero_audio_player/core/widgets/app_error_text.dart';
+import 'package:mero_audio_player/core/di/injection.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
 import 'package:mero_audio_player/features/playlist/domain/usecases/build_smart_playlists.dart';
 import 'package:mero_audio_player/features/playlist/presentation/pages/add_to_playlist_page.dart';
@@ -50,7 +51,7 @@ class PlaylistPage extends StatelessWidget {
                 return AppCircularProgressIndicator();
               } else if (state is PlaylistLoaded) {
                 final playlists = state.playlists;
-                final smartPlaylists = BuildSmartPlaylists()(
+                final smartPlaylists = sl<BuildSmartPlaylists>()(
                   context.read<AudioListBloc>().fullList,
                 );
                 if (playlists.isEmpty && smartPlaylists.isEmpty) {

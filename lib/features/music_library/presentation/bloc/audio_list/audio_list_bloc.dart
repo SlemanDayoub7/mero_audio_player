@@ -58,9 +58,10 @@ class AudioListBloc extends Bloc<AudioListEvent, AudioListState> {
 
     on<SearchAudio>((event, emit) {
       if (state is AudioListLoaded) {
-        final query = event.query.toLowerCase();
-
-        final filtered = searchAudioFiles.call(audios: _fullList, query: query);
+        final filtered = searchAudioFiles.call(
+          audios: _fullList,
+          query: event.query,
+        );
 
         emit(AudioListLoaded(audios: filtered));
       }
@@ -69,7 +70,7 @@ class AudioListBloc extends Bloc<AudioListEvent, AudioListState> {
     on<DeleteAudioFromDevice>((event, emit) async {
       if (state is AudioListLoaded) {
         final currentList = List<AudioFile>.from(_fullList);
-        // استخدم uri من AudioFile
+        // Use the URI from AudioFile.
         final uri = event.audio.uri;
         if (uri == null) {
           emit(AudioListError(message: 'لا يوجد URI للملف'));

@@ -9,6 +9,7 @@ import 'package:mero_audio_player/core/constants/hive_boxes.dart';
 import 'package:mero_audio_player/features/audio_player/domain/entities/recently_played/recently_played_event.dart';
 import 'package:mero_audio_player/features/music_library/domain/repositories/audio_repository.dart';
 import 'package:mero_audio_player/features/playlist/domain/repositories/playlists_repository.dart';
+import 'package:mero_audio_player/features/playlist/domain/usecases/build_smart_playlists.dart';
 import 'package:mero_audio_player/core/services/audio_handler.dart';
 import 'package:mero_audio_player/core/di/injection.dart';
 import '../../../../music_library/domain/entities/audio_file/audio_file.dart';
@@ -57,7 +58,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     });
     on<SetPlaybackSpeed>((event, emit) async {
       await playerHandler.player.setSpeed(event.speed);
-      // لو تحب ترجع الحالة الحالية بعد التغيير
+      // Return the current state after the change if needed.
       emit(_mapToState(current: state.current));
     });
     // Play audio
@@ -131,10 +132,12 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
       final currentPos = playerHandler.player.position;
       final playing = playerHandler.player.playing;
 
-      final wasLast = currentIndex != null && currentIndex == currentPlaylist.length - 1;
-      final newInitIndex = currentIndex == null
-          ? 0
-          : wasLast
+      final wasLast =
+          currentIndex != null && currentIndex == currentPlaylist.length - 1;
+      final newInitIndex =
+          currentIndex == null
+              ? 0
+              : wasLast
               ? newPlaylist.length - 1
               : (currentIndex! < idx ? currentIndex! : currentIndex! - 1);
 
@@ -152,9 +155,10 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
       }
 
       currentPlaylist = newPlaylist;
-      final newCurrent = newInitIndex < newPlaylist.length
-          ? newPlaylist[newInitIndex]
-          : state.current;
+      final newCurrent =
+          newInitIndex < newPlaylist.length
+              ? newPlaylist[newInitIndex]
+              : state.current;
       emit(_mapToState(current: newCurrent));
     });
 
@@ -227,7 +231,9 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
 
   void _incrementPlayCount(int id) {
     try {
-      _playCountsBox.put(id, (_playCountsBox.get(id) ?? 0) + 1);
+      final current = _playCountsBox.get(id);
+      _playCountsBox.put(id, (current ?? 0) + 1);
+      BuildSmartPlaylists.invalidateCache();
     } catch (_) {}
   }
 
