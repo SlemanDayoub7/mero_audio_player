@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:mero_audio_player/core/services/artwork_cache_service.dart';
+import 'package:mero_audio_player/core/services/media_query_stats.dart';
 import 'package:mero_audio_player/core/di/injection.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import '../../domain/entities/audio_file/audio_file.dart';
@@ -14,6 +17,12 @@ class AudioRepositoryImpl implements AudioRepository {
   // Folders you want to exclude (no trailing slash, lower-case for consistency)
   final List<String> _excludedFolders = [];
 
+  /// The permission result is cached for the session instead of asking the platform on every query.
+  bool _permissionGranted = false;
+
+  /// IDs from the last fetched library, reused by prefetchArtworks without a second query.
+  List<int>? _cachedSongIds;
+
   // Helper to check if path belongs to excluded folder
   bool _isExcluded(String? path) {
     if (path == null) return false;
@@ -21,15 +30,45 @@ class AudioRepositoryImpl implements AudioRepository {
     return _excludedFolders.any((excluded) => lowerPath.contains(excluded));
   }
 
+  bool _isOpus(SongModel song) => song.fileExtension == 'opus';
+
+  Future<void> _ensurePermission() async {
+    if (_permissionGranted) return;
+
+    MediaQueryStats.permissionStatus++;
+    var granted = await _audioQuery.permissionsStatus();
+    if (!granted) {
+      MediaQueryStats.permissionRequest++;
+      granted = await _audioQuery.permissionsRequest();
+      if (!granted) throw Exception('Permission denied');
+    }
+    _permissionGranted = true;
+  }
+
+  /// Converts MediaStore songs into app entities with the cached artwork path.
+  List<AudioFile> _toAudioFiles(
+    Iterable<SongModel> songs, {
+    required bool skipZeroDuration,
+  }) {
+    final audios = <AudioFile>[];
+    for (final song in songs) {
+      if (skipZeroDuration && (song.duration ?? 0) <= 0) continue;
+      audios.add(
+        AudioFile.fromSongModel(
+          song,
+          artworkPath: _artworkCache.pathFor(song.id),
+        ),
+      );
+    }
+    return audios;
+  }
+
   @override
   Future<List<AudioFile>> fetchAudioFiles() async {
-    bool perm = await _audioQuery.permissionsStatus();
-    if (!perm) {
-      perm = await _audioQuery.permissionsRequest();
-      if (!perm) throw Exception('Permission denied');
-    }
+    await _ensurePermission();
 
-    var songs = await _audioQuery.querySongs(
+    MediaQueryStats.querySongs++;
+    final songs = await _audioQuery.querySongs(
       sortType: selectedSort,
       orderType: orderType,
       uriType: UriType.EXTERNAL,
@@ -40,154 +79,147 @@ class AudioRepositoryImpl implements AudioRepository {
             .where(
               (song) =>
                   song.duration != 0 &&
-                  song.fileExtension != 'opus' &&
+                  !_isOpus(song) &&
                   song.album != 'Ringtones' &&
                   !_isExcluded(song.data),
             )
             .toList();
 
-    // تحميل مسارات الأغلفة المخزّنة في الذاكرة (سريع جداً، دفعة واحدة).
+    // Store IDs for prefetchArtworks instead of running a full query again.
+    final songIds = filteredSongs.map((song) => song.id).toList();
+    _cachedSongIds = songIds;
+
+    // Load cached artwork paths into memory (no synchronous file checks).
     _artworkCache.loadAllFromCache();
 
-    // بناء القائمة فوراً مع مسارات الأغلفة من الكاش (لكل الجلسات).
-    final audios = filteredSongs
-        .map(
-          (song) => AudioFile.fromSongModel(
-            song,
-            artworkPath: _artworkCache.pathFor(song.id),
-          ),
-        )
-        .toList();
+    final audios = _toAudioFiles(filteredSongs, skipZeroDuration: false);
 
-    // تنظيف مسارات الأغلفة لأغانٍ لم تعد موجودة.
+    // Clean up stale artworks in the background without delaying library rendering.
     if (firstRun) {
-      await _artworkCache.removeMissing(filteredSongs.map((s) => s.id).toList());
+      firstRun = false;
+      unawaited(_artworkCache.removeMissing(songIds));
     }
-    firstRun = false;
 
     return audios;
   }
 
-  /// يجلب الأغلفة الناقصة في الخلفية (يُستدعى بعد عرض التطبيق).
+  /// Fetches missing artworks in the background (called after the UI is shown).
   @override
   Future<void> prefetchArtworks() async {
-    final songIds = (await _audioQuery.querySongs())
-        .where((s) => s.duration != 0)
-        .map((s) => s.id)
-        .toList();
+    var songIds = _cachedSongIds;
+
+    if (songIds == null) {
+      await _ensurePermission();
+      MediaQueryStats.querySongs++;
+      final songs = await _audioQuery.querySongs(
+        sortType: selectedSort,
+        orderType: orderType,
+        uriType: UriType.EXTERNAL,
+      );
+      songIds =
+          songs
+              .where(
+                (song) =>
+                    song.duration != 0 &&
+                    !_isOpus(song) &&
+                    song.album != 'Ringtones' &&
+                    !_isExcluded(song.data),
+              )
+              .map((song) => song.id)
+              .toList();
+    }
+
     await _artworkCache.fetchMissingArtworks(songIds);
   }
 
   @override
   Future<List<ArtistModel>> fetchArtists() async {
-    bool perm = await _audioQuery.permissionsStatus();
-    if (!perm) {
-      perm = await _audioQuery.permissionsRequest();
-      if (!perm) throw Exception('Permission denied');
-    }
+    await _ensurePermission();
 
-    List<ArtistModel> artists = await _audioQuery.queryArtists(
+    MediaQueryStats.queryArtists++;
+    final artists = await _audioQuery.queryArtists(
       sortType: ArtistSortType.ARTIST,
       orderType: OrderType.ASC_OR_SMALLER,
     );
-    artists.removeWhere((artist) => artist.artist == "<unknown>");
+    artists.removeWhere((artist) => artist.artist == '<unknown>');
     return artists;
   }
 
+  /// Builds the album list from one song query instead of one query per album.
   @override
   Future<List<AlbumModel>> fetchAlbums() async {
-    final albums = await _audioQuery.queryAlbums(
-      sortType: AlbumSortType.ALBUM,
-      orderType: orderType,
+    await _ensurePermission();
+
+    MediaQueryStats.querySongs++;
+    final songs = await _audioQuery.querySongs(
+      sortType: SongSortType.ALBUM,
+      orderType: OrderType.ASC_OR_SMALLER,
+      uriType: UriType.EXTERNAL,
     );
 
-    List<AlbumModel> validAlbums = [];
+    final counts = <String, int>{};
+    final albumIds = <String, int>{};
 
-    for (final album in albums) {
-      final songs = await fetchSongsByAlbum(album.album);
-      if (songs.isNotEmpty) {
-        AlbumModel albumModel = AlbumModel({
-          'album': album.album,
-          'numsongs': songs.length,
-        });
-        validAlbums.add(albumModel);
-      }
+    for (final song in songs) {
+      final album = song.album;
+      if (album == null || album.isEmpty) continue;
+      if ((song.duration ?? 0) <= 0) continue;
+      if (_isOpus(song) || _isExcluded(song.data)) continue;
+
+      counts[album] = (counts[album] ?? 0) + 1;
+      albumIds.putIfAbsent(album, () => song.albumId ?? 0);
     }
 
-    return validAlbums;
+    final names =
+        counts.keys.toList()
+          ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+    return names
+        .map(
+          (name) => AlbumModel({
+            '_id': albumIds[name],
+            'album': name,
+            'numsongs': counts[name],
+          }),
+        )
+        .toList();
   }
 
   @override
   Future<List<AudioFile>> fetchSongsByArtist(String artistName) async {
+    await _ensurePermission();
     _artworkCache.loadAllFromCache();
-    bool perm = await _audioQuery.permissionsStatus();
-    if (!perm) {
-      perm = await _audioQuery.permissionsRequest();
-      if (!perm) throw Exception('Permission denied');
-    }
 
-    var songs = await _audioQuery.queryAudiosFrom(
+    MediaQueryStats.queryAudiosFrom++;
+    final songs = await _audioQuery.queryAudiosFrom(
       AudiosFromType.ARTIST,
       artistName,
       sortType: SongSortType.TITLE,
       orderType: OrderType.ASC_OR_SMALLER,
     );
 
-    final filteredSongs =
-        songs
-            .where(
-              (song) => song.fileExtension != 'opus' && !_isExcluded(song.data),
-            )
-            .toList();
-
-    final List<AudioFile> audioFiles = [];
-
-    for (final song in filteredSongs) {
-      if ((song.duration ?? 0) <= 0) {
-        continue;
-      }
-      audioFiles.add(
-        AudioFile.fromSongModel(song, artworkPath: _artworkCache.pathFor(song.id)),
-      );
-    }
-
-    return audioFiles;
+    return _toAudioFiles(
+      songs.where((song) => !_isOpus(song) && !_isExcluded(song.data)),
+      skipZeroDuration: true,
+    );
   }
 
   @override
   Future<List<AudioFile>> fetchSongsByAlbum(String albumName) async {
+    await _ensurePermission();
     _artworkCache.loadAllFromCache();
-    bool perm = await _audioQuery.permissionsStatus();
-    if (!perm) {
-      perm = await _audioQuery.permissionsRequest();
-      if (!perm) throw Exception('Permission denied');
-    }
 
-    var songs = await _audioQuery.queryAudiosFrom(
+    MediaQueryStats.queryAudiosFrom++;
+    final songs = await _audioQuery.queryAudiosFrom(
       AudiosFromType.ALBUM,
       albumName,
       sortType: SongSortType.TITLE,
       orderType: OrderType.ASC_OR_SMALLER,
     );
 
-    final filteredSongs =
-        songs
-            .where(
-              (song) => song.fileExtension != 'opus' && !_isExcluded(song.data),
-            )
-            .toList();
-
-    final List<AudioFile> audioFiles = [];
-
-    for (final song in filteredSongs) {
-      if ((song.duration ?? 0) <= 0) {
-        continue;
-      }
-      audioFiles.add(
-        AudioFile.fromSongModel(song, artworkPath: _artworkCache.pathFor(song.id)),
-      );
-    }
-
-    return audioFiles;
+    return _toAudioFiles(
+      songs.where((song) => !_isOpus(song) && !_isExcluded(song.data)),
+      skipZeroDuration: true,
+    );
   }
 }
