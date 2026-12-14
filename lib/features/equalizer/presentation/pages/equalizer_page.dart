@@ -100,7 +100,6 @@ class CustomEQ extends StatefulWidget {
 
 class _CustomEQState extends State<CustomEQ> {
   late double min, max;
-  String? _selectedPreset;
   late Future<List<String>> fetchPresets;
   late Future<List<int>> centerFreqs;
   List<double> bandLevels = [];
@@ -112,7 +111,6 @@ class _CustomEQState extends State<CustomEQ> {
     max = widget.bandLevelRange[1].toDouble();
     fetchPresets = EqualizerFlutter.getPresetNames();
     centerFreqs = EqualizerFlutter.getCenterBandFreqs();
-    _selectedPreset = selectedPreset;
     _initBandLevels();
   }
 
@@ -129,7 +127,7 @@ class _CustomEQState extends State<CustomEQ> {
   void _onSliderChanged(int bandId, double value) {
     setState(() {
       bandLevels[bandId] = value;
-      _selectedPreset = selectedPreset = null;
+      selectedPreset = null;
     });
     EqualizerFlutter.setBandLevel(bandId, value.toInt());
   }
@@ -229,7 +227,7 @@ class _CustomEQState extends State<CustomEQ> {
   }
 
   Future<void> _applyPreset(String presetName) async {
-    setState(() => _selectedPreset = selectedPreset = presetName);
+    setState(() => selectedPreset = presetName);
 
     Map<String, List<double>> presetValues = {
       LocaleKeys.flat.tr(): List.filled(5, 0.0),

@@ -10,7 +10,6 @@ import 'package:mero_audio_player/core/widgets/app_error_text.dart';
 import 'package:mero_audio_player/core/widgets/app_gradient_background.dart';
 import 'package:mero_audio_player/core/widgets/generic_app_bar.dart';
 import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
-import 'package:mero_audio_player/features/audio_player/presentation/pages/full_player/full_player_page.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/control_icon_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/search_field.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/sort_order_playback_widget.dart';

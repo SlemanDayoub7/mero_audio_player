@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:media_store_plus/media_store_plus.dart';
@@ -14,14 +13,11 @@ import 'package:mero_audio_player/features/music_library/presentation/bloc/album
 import 'package:mero_audio_player/features/music_library/presentation/bloc/artist_list/artist_list_bloc.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
-import 'package:mero_audio_player/features/ringtone/presentation/bloc/ringtone_bloc.dart';
 import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/playlist/presentation/pages/add_to_playlist_page.dart';
-import 'package:mero_audio_player/features/ringtone/presentation/pages/set_ringtone_page.dart';
 import 'package:mero_audio_player/core/services/media_store_service.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
-import 'package:mero_audio_player/main.dart';
 import 'package:ringtone_set_plus/ringtone_set_plus.dart';
 
 void showAudioOptionsBottomSheet(
@@ -147,6 +143,7 @@ class AudioOptionsSheet extends StatelessWidget {
                   successMessage: LocaleKeys.delete_success.tr(),
                   action: () async {
                     await deleteAudioFileFromMediaStore(audio.uri ?? '');
+                    if (!context.mounted) return;
                     context.read<PlaylistBloc>().add(LoadPlaylists());
                     onDelete?.call();
                     context.read<ArtistListBloc>().add(FetchArtistList());

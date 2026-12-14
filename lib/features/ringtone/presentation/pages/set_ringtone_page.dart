@@ -19,8 +19,6 @@ import 'package:mero_audio_player/features/settings/presentation/pages/change_ba
 import 'package:mero_audio_player/gen/assets.gen.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 import 'package:ringtone_set_plus/ringtone_set_plus.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:file_picker/file_picker.dart';
 
 class SetRingtonePage extends StatefulWidget {
   final AudioFile audioFile;
@@ -93,6 +91,8 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
       final success = await RingtoneSet.setRingtoneFromFile(
         File(trimmedPath),
       );
+
+      if (!mounted) return;
 
       if (success) {
         Navigator.pop(context, true);
@@ -172,10 +172,10 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
         return;
       }
 
-      _saveWithMediaStore(trimmedPath);
+      await _saveWithMediaStore(trimmedPath);
       _showSnackBar('Saved successfully');
     } catch (e) {
-      print(e);
+      debugPrint('Failed to save trimmed audio: $e');
       _showSnackBar(LocaleKeys.errorOccurred.tr());
     } finally {
       setState(() {

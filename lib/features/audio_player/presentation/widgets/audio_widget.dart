@@ -52,7 +52,6 @@ class AudioWidget extends StatelessWidget {
       onTap:
           onTap ??
           () {
-            print(audios?.length);
             playSource = playSourceL;
             context.read<AudioPlayerBloc>().add(
               audios!.isEmpty

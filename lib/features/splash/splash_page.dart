@@ -25,6 +25,7 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<void> init() async {
     await Injection.init();
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => MainScreen()),

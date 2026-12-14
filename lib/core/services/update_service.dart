@@ -14,17 +14,14 @@ class UpdateService {
 
   Future<void> checkForUpdate() async {
     try {
-      print("[UpdateService] Sending request to $_googleDriveRawUrl");
-
       final response = await http.get(Uri.parse(_googleDriveRawUrl));
-      print("[UpdateService] Response status: ${response.statusCode}");
 
       if (response.statusCode != 200) {
-        print("[UpdateService] Request failed or file not found");
+        debugPrint(
+          '[UpdateService] Request failed: ${response.statusCode}',
+        );
         return;
       }
-
-      print("[UpdateService] Response body:\n${response.body}");
 
       // --- Parse plain text file ---
       Map<String, String> data = {};
@@ -42,17 +39,12 @@ class UpdateService {
       final forceUpdate = (data['force_update']?.toLowerCase() ?? 'false') == 'true';
 
       final currentVersion = await _getCurrentVersion();
-      print("[UpdateService] Current app version: $currentVersion");
-      print("[UpdateService] Latest version: $latestVersion");
 
       if (_isUpdateAvailable(currentVersion, latestVersion)) {
-        print("[UpdateService] Update available! Showing dialog...");
         _showUpdateDialog(apkUrl, changelog, forceUpdate);
-      } else {
-        print("[UpdateService] App is up to date.");
       }
     } catch (e) {
-      print("[UpdateService] Update check failed: $e");
+      debugPrint('[UpdateService] Update check failed: $e');
     }
   }
 

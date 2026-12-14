@@ -186,6 +186,7 @@ class _ArtistListPageState extends State<ArtistListPage> {
                                                     ),
                                               ),
                                             );
+                                            if (!context.mounted) return;
                                             context.read<ArtistListBloc>().add(
                                               FetchArtistList(),
                                             );

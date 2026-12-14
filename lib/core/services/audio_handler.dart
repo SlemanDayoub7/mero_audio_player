@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:mero_audio_player/core/constants/hive_boxes.dart';
 import 'package:mero_audio_player/core/services/artwork_cache_service.dart';
 import 'package:mero_audio_player/features/music_library/data/repositories/audio_repository_impl.dart';
@@ -223,7 +223,7 @@ class AudioPlayerHandler extends BaseAudioHandler
         final audioSource = AudioSource.uri(Uri.parse(a.uri!), tag: mediaItem);
         sources.add(audioSource);
       } catch (e) {
-        print('Error adding audio ${a.id}: $e');
+        debugPrint('Error adding audio ${a.id}: $e');
         continue;
       }
     }
@@ -238,7 +238,7 @@ class AudioPlayerHandler extends BaseAudioHandler
       final newSource = ConcatenatingAudioSource(children: sources);
       await _player.setAudioSource(newSource, initialIndex: initIndex);
     } catch (e) {
-      print('Error setting audio source: $e');
+      debugPrint('Error setting audio source: $e');
       return;
     }
 
@@ -255,7 +255,7 @@ class AudioPlayerHandler extends BaseAudioHandler
       try {
         await _player.play();
       } catch (e) {
-        print('Error starting playback: $e');
+        debugPrint('Error starting playback: $e');
       }
     }
 
@@ -293,8 +293,6 @@ class AudioPlayerHandler extends BaseAudioHandler
 
   @override
   Future<void> pause() async {
-    print('object');
-
     await _player.pause();
     await super.pause();
   }

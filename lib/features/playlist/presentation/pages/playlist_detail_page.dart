@@ -11,7 +11,6 @@ import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 import 'package:mero_audio_player/features/playlist/domain/entities/playlist/playlist.dart';
 import 'package:mero_audio_player/features/audio_player/domain/entities/recently_played/recently_played_event.dart';
-import 'package:mero_audio_player/features/audio_player/presentation/pages/full_player/full_player_page.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/audio_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/control_icon_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/current_audio_widget.dart';

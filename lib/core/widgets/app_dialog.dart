@@ -128,11 +128,13 @@ Future<void> confirmAndExecute({
   if (confirmed) {
     try {
       await action();
+      if (!context.mounted) return;
       if (showSuccess)
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(successMessage)));
     } catch (e) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(errorMessage)));

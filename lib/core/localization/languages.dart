@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -405,6 +403,8 @@ class _LanguageDropdownState extends State<LanguageDropdown> {
     var box = await Hive.openBox('settings');
     await box.put('locale', newLocale.languageCode);
 
+    if (!mounted) return;
+
     context.read<PlaylistBloc>().add(LoadPlaylists());
     context.read<ArtistListBloc>().add(FetchArtistList());
     context.read<AudioListBloc>().add(FetchAudioList());
@@ -493,6 +493,8 @@ class CompactLanguageDropdown extends StatelessWidget {
 
             var box = await Hive.openBox('settings');
             await box.put('locale', newLocale.languageCode);
+
+            if (!context.mounted) return;
 
             context.read<PlaylistBloc>().add(LoadPlaylists());
             context.read<ArtistListBloc>().add(FetchArtistList());

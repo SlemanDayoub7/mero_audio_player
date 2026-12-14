@@ -12,10 +12,6 @@ import 'package:mero_audio_player/core/widgets/app_no_data_text.dart';
 import 'package:mero_audio_player/core/widgets/generic_app_bar.dart';
 import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
-import 'package:mero_audio_player/features/music_library/domain/repositories/audio_repository.dart';
-import 'package:mero_audio_player/features/music_library/domain/usecases/audio_list_usecases/get_audio_files.dart';
-import 'package:mero_audio_player/features/music_library/domain/usecases/audio_list_usecases/search_audio_files.dart';
-import 'package:mero_audio_player/features/music_library/domain/usecases/audio_list_usecases/sort_audio_files.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
 import 'package:mero_audio_player/features/playlist/presentation/pages/create_playlist_page.dart';
@@ -66,7 +62,6 @@ class AddToPlaylistPage extends StatelessWidget {
                       if (playlists.isEmpty) {
                         return AppNoDataText();
                       }
-                      ;
                       return ListView.builder(
                         shrinkWrap: true,
                         padding: context.paddingLow,
@@ -98,6 +93,7 @@ class AddToPlaylistPage extends StatelessWidget {
                                   }
                                 },
                               );
+                              if (!context.mounted) return;
                               Navigator.pop(context);
                               // Navigator.pop(context);
                             },

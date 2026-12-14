@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 class MediaStoreService {
@@ -24,7 +25,7 @@ class SystemSettings {
     try {
       await platform.invokeMethod('openWriteSettings');
     } on PlatformException catch (e) {
-      print("Failed to open settings: '${e.message}'.");
+      debugPrint("Failed to open settings: '${e.message}'.");
     }
   }
 }

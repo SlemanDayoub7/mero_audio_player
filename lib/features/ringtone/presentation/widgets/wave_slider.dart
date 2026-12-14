@@ -52,7 +52,7 @@ class WaveSliderState extends State<WaveSlider> {
 
     var shortSize =
         MediaQueryData.fromWindow(
-          WidgetsBinding.instance!.window,
+          WidgetsBinding.instance.window,
         ).size.shortestSide;
 
     widthSlider =

@@ -145,7 +145,7 @@ class _FullPlayerPageState extends State<FullPlayerPage>
                                 child: Transform.rotate(
                                   angle: (_dragOffset / 800).clamp(-0.15, 0.15),
                                   child: ArtworkPlayerWidget(
-                                    key: ValueKey(current.id ?? current.title),
+                                    key: ValueKey(current.id),
                                     player: player,
                                     current: current,
                                   ),

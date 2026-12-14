@@ -7,7 +7,6 @@ import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_dialog.dart';
 import 'package:mero_audio_player/features/playlist/domain/entities/playlist/playlist.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
-import 'package:mero_audio_player/features/audio_player/presentation/pages/full_player/full_player_page.dart';
 import 'package:mero_audio_player/features/playlist/presentation/pages/playlist_detail_page.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/control_icon_widget.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';

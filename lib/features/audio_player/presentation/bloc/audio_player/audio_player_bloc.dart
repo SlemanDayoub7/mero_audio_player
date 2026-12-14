@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equalizer_flutter/equalizer_flutter.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -193,7 +194,9 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     );
     try {
       _box.put('lastPlayed', recentlyPlayedAudio.toMap());
-    } catch (e) {}
+    } catch (e) {
+      debugPrint('Failed to save last played audio: $e');
+    }
     return player.playing
         ? AudioPlayerPlaying(
           playSource: playSource!,
