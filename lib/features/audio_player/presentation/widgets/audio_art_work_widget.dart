@@ -1,10 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mero_audio_player/core/services/artwork_cache_service.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
-import 'package:on_audio_query/on_audio_query.dart';
 import '../../../music_library/domain/entities/audio_file/audio_file.dart';
 
-class AudioArtworkWidget extends StatelessWidget {
+class AudioArtworkWidget extends StatefulWidget {
   final AudioFile audio;
   final double size;
   final double borderRadius;
@@ -22,38 +24,78 @@ class AudioArtworkWidget extends StatelessWidget {
   });
 
   @override
+  State<AudioArtworkWidget> createState() => _AudioArtworkWidgetState();
+}
+
+class _AudioArtworkWidgetState extends State<AudioArtworkWidget> {
+  final ArtworkCacheService _cache = ArtworkCacheService.instance;
+  late String? _path;
+
+  @override
+  void initState() {
+    super.initState();
+    _path = _cache.pathFor(widget.audio.id);
+    _subscribe();
+  }
+
+  @override
+  void didUpdateWidget(AudioArtworkWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.audio.id != widget.audio.id) {
+      _path = _cache.pathFor(widget.audio.id);
+    }
+  }
+
+  void _subscribe() {
+    _cache.refreshStream.listen((_) {
+      if (!mounted) return;
+      final newPath = _cache.pathFor(widget.audio.id);
+      if (newPath != _path) {
+        setState(() => _path = newPath);
+      }
+    });
+  }
+
+  Widget _placeholder() {
+    final Widget fallback;
+    if (widget.showIconNullWidget!) {
+      fallback = Assets.icons.music.svg(
+        width: widget.size,
+        height: widget.size,
+        color: Colors.white,
+      );
+    } else if (widget.showNullWidget!) {
+      fallback = Assets.images.logo.image(width: widget.size, height: widget.size);
+    } else {
+      fallback = const SizedBox.shrink();
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(widget.borderRadius),
+      child: fallback,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
-      width: size,
-      height: size,
+      width: widget.size,
+      height: widget.size,
       padding: EdgeInsets.all(3.r),
-      decoration: BoxDecoration(shape: BoxShape.circle, color: backgroundColor),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: widget.backgroundColor,
+      ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: QueryArtworkWidget(
-          quality: 100,
-          size: 1024,
-
-          format: ArtworkFormat.JPEG,
-          artworkQuality: FilterQuality.high,
-          id: audio.id,
-          keepOldArtwork: true,
-          type: ArtworkType.AUDIO,
-
-          nullArtworkWidget:
-              showIconNullWidget!
-                  ? Assets.icons.music.svg(
-                    width: size,
-                    height: size,
-                    color: Colors.white,
-                  )
-                  : showNullWidget!
-                  ? Assets.images.logo.image(width: size, height: size)
-                  : SizedBox.shrink(),
-          artworkHeight: size,
-          artworkWidth: size,
-          artworkFit: BoxFit.cover,
-        ),
+        borderRadius: BorderRadius.circular(widget.borderRadius),
+        child: (_path != null && File(_path!).existsSync())
+            ? Image.file(
+                File(_path!),
+                fit: BoxFit.cover,
+                width: widget.size,
+                height: widget.size,
+                errorBuilder: (context, error, stack) => _placeholder(),
+              )
+            : _placeholder(),
       ),
     );
   }

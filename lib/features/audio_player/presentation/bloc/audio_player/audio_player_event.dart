@@ -149,4 +149,13 @@ class _InternalAudioChanged extends AudioPlayerEvent {
   List<Object?> get props => [audio];
 }
 
+/// يحذف أغنية من قائمة الانتظار الحالية.
+class RemoveFromQueue extends AudioPlayerEvent {
+  final AudioFile audio;
+  const RemoveFromQueue(this.audio);
+
+  @override
+  List<Object?> get props => [audio];
+}
+
 enum PlaybackMode { repeatAll, repeatOne, shuffle }

@@ -1,6 +1,12 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:audio_service/audio_service.dart';
+import 'package:hive/hive.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:mero_audio_player/core/constants/hive_boxes.dart';
+import 'package:mero_audio_player/core/services/artwork_cache_service.dart';
 import 'package:mero_audio_player/features/music_library/data/repositories/audio_repository_impl.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 
@@ -26,6 +32,91 @@ class AudioPlayerHandler extends BaseAudioHandler
 
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
+
+  Box? _sessionBox;
+  Timer? _saveTimer;
+  Duration _lastSavedPosition = Duration.zero;
+
+  /// يفتح صندوق الجلسة (يُستدعى مرة واحدة في constructor).
+  Future<void> _initSessionBox() async {
+    if (!Hive.isBoxOpen(HiveBoxes.session)) {
+      _sessionBox = await Hive.openBox(HiveBoxes.session);
+    } else {
+      _sessionBox = Hive.box(HiveBoxes.session);
+    }
+  }
+
+  /// يبدأ حفظ الموضع دورياً (كل ثانية) أثناء التشغيل.
+  void _startPeriodicSave() {
+    _saveTimer?.cancel();
+    _saveTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_player.playing && _sessionBox != null) {
+        final pos = _player.position;
+        if ((pos - _lastSavedPosition).abs() >= const Duration(seconds: 1)) {
+          _lastSavedPosition = pos;
+          _sessionBox!.put(HiveBoxes.sessionPosition, pos.inMilliseconds);
+        }
+      }
+    });
+  }
+
+  /// يحفظ جلسة الاستماع كاملة: القائمة + الفهرس + الموضع.
+  Future<void> saveSession(
+    List<AudioFile> audios,
+    int index, {
+    Duration? position,
+  }) async {
+    await _initSessionBox();
+    _startPeriodicSave();
+    try {
+      final serialized = audios.map((a) => a.toMap()).toList();
+      _sessionBox!.put(HiveBoxes.sessionPlaylist, serialized);
+      _sessionBox!.put(HiveBoxes.sessionIndex, index);
+      if (position != null) {
+        _sessionBox!.put(HiveBoxes.sessionPosition, position.inMilliseconds);
+        _lastSavedPosition = position;
+      }
+    } catch (e) {
+      // تجاهل أخطاء الحفظ.
+    }
+  }
+
+  /// يسترجع الجلسة المحفوظة (إن وُجدت).
+  /// يرجع قائمة [AudioFile] والفهرس والموضع أو nullات.
+  Future<({List<AudioFile> audios, int index, Duration position})?>
+  restoreSession() async {
+    await _initSessionBox();
+    if (_sessionBox == null || _sessionBox!.isEmpty) return null;
+    try {
+      final raw = _sessionBox!.get(HiveBoxes.sessionPlaylist);
+      if (raw is! List) return null;
+      final audios = raw
+          .whereType<Map>()
+          .map((m) => AudioFileMapper.fromMap(Map<String, dynamic>.from(m)))
+          .toList();
+      final index = _sessionBox!.get(HiveBoxes.sessionIndex, defaultValue: 0) as int;
+      final posMs = _sessionBox!.get(
+            HiveBoxes.sessionPosition,
+            defaultValue: 0,
+          ) as int;
+      return (
+        audios: audios,
+        index: index,
+        position: Duration(milliseconds: posMs),
+      );
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// يمسح الجلسة المحفوظة (عند إيقاف+مسح القائمة مثلاً).
+  Future<void> clearSession() async {
+    await _initSessionBox();
+    _saveTimer?.cancel();
+    _sessionBox?.delete(HiveBoxes.sessionPlaylist);
+    _sessionBox?.delete(HiveBoxes.sessionIndex);
+    _sessionBox?.delete(HiveBoxes.sessionPosition);
+  }
 
   AudioPlayerHandler() {
     _player.playerStateStream.listen((state) {
@@ -107,10 +198,13 @@ class AudioPlayerHandler extends BaseAudioHandler
 
     for (var a in audios) {
       try {
-        int index = artworks.indexWhere((e) => e.id == a.id);
         var uri = Uri.file(placeArtwork);
-        if (index != -1) {
-          uri = Uri.file(artworks[index].artworkFilePath ?? placeArtwork);
+        String? cachedPath = a.artworkFilePath;
+        if (cachedPath == null || !File(cachedPath).existsSync()) {
+          cachedPath = ArtworkCacheService.instance.pathFor(a.id);
+        }
+        if (cachedPath != null && File(cachedPath).existsSync()) {
+          uri = Uri.file(cachedPath);
         }
 
         final mediaItem = MediaItem(
@@ -170,6 +264,17 @@ class AudioPlayerHandler extends BaseAudioHandler
       mediaItem.add(items[initIndex]);
     } else if (items.isNotEmpty) {
       mediaItem.add(items.first);
+    }
+
+    // 💾 حفظ الجلسة كاملة (القائمة + الفهرس).
+    await _initSessionBox();
+    _startPeriodicSave();
+    try {
+      final serialized = audios.map((a) => a.toMap()).toList();
+      _sessionBox!.put(HiveBoxes.sessionPlaylist, serialized);
+      _sessionBox!.put(HiveBoxes.sessionIndex, initIndex ?? 0);
+    } catch (e) {
+      // تجاهل أخطاء الحفظ.
     }
   }
 

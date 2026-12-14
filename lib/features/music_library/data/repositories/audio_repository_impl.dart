@@ -1,23 +1,15 @@
-import 'dart:io';
-
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:mero_audio_player/core/constants/hive_boxes.dart';
-
-import 'package:mero_audio_player/core/utils/artwork_utils.dart';
-import 'package:mero_audio_player/features/music_library/domain/entities/artwork/artwork.dart';
+import 'package:mero_audio_player/core/services/artwork_cache_service.dart';
 import 'package:mero_audio_player/core/di/injection.dart';
-import 'package:mero_audio_player/main.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import '../../domain/entities/audio_file/audio_file.dart';
 import '../../domain/repositories/audio_repository.dart';
 
 bool firstRun = true;
-List<AudioFile> artworks = [];
 String placeArtwork = '';
 
 class AudioRepositoryImpl implements AudioRepository {
   final OnAudioQuery _audioQuery = OnAudioQuery();
-  final Box<Artwork> _box = Hive.box<Artwork>(HiveBoxes.artworks);
+  final ArtworkCacheService _artworkCache = ArtworkCacheService.instance;
 
   // Folders you want to exclude (no trailing slash, lower-case for consistency)
   final List<String> _excludedFolders = [];
@@ -54,41 +46,36 @@ class AudioRepositoryImpl implements AudioRepository {
             )
             .toList();
 
-    final currentIds = filteredSongs.map((s) => s.id).toSet();
-    final storedIds = _box.keys.cast<int>().toSet();
+    // تحميل مسارات الأغلفة المخزّنة في الذاكرة (سريع جداً، دفعة واحدة).
+    _artworkCache.loadAllFromCache();
 
+    // بناء القائمة فوراً مع مسارات الأغلفة من الكاش (لكل الجلسات).
+    final audios = filteredSongs
+        .map(
+          (song) => AudioFile.fromSongModel(
+            song,
+            artworkPath: _artworkCache.pathFor(song.id),
+          ),
+        )
+        .toList();
+
+    // تنظيف مسارات الأغلفة لأغانٍ لم تعد موجودة.
     if (firstRun) {
-      final toDelete = storedIds.difference(currentIds);
-      for (final id in toDelete) {
-        final artwork = _box.get(id);
-        if (artwork?.artworkFilePath != null) {
-          File(artwork!.artworkFilePath!).deleteSync();
-        }
-        await _box.delete(id);
-      }
-
-      for (final song in filteredSongs) {
-        if (!_box.containsKey(song.id)) {
-          final artworkPath = await ArtworkUtils.cacheArtwork(
-            song.id,
-            audioQuery,
-          );
-          await _box.put(
-            song.id,
-            Artwork(id: song.id, artworkFilePath: artworkPath),
-          );
-        }
-      }
-
-      for (final song in filteredSongs) {
-        final art = _box.get(song.id);
-        artworks.add(
-          AudioFile.fromSongModel(song, artworkPath: art?.artworkFilePath),
-        );
-      }
+      await _artworkCache.removeMissing(filteredSongs.map((s) => s.id).toList());
     }
     firstRun = false;
-    return filteredSongs.map((song) => AudioFile.fromSongModel(song)).toList();
+
+    return audios;
+  }
+
+  /// يجلب الأغلفة الناقصة في الخلفية (يُستدعى بعد عرض التطبيق).
+  @override
+  Future<void> prefetchArtworks() async {
+    final songIds = (await _audioQuery.querySongs())
+        .where((s) => s.duration != 0)
+        .map((s) => s.id)
+        .toList();
+    await _artworkCache.fetchMissingArtworks(songIds);
   }
 
   @override
@@ -132,6 +119,7 @@ class AudioRepositoryImpl implements AudioRepository {
 
   @override
   Future<List<AudioFile>> fetchSongsByArtist(String artistName) async {
+    _artworkCache.loadAllFromCache();
     bool perm = await _audioQuery.permissionsStatus();
     if (!perm) {
       perm = await _audioQuery.permissionsRequest();
@@ -158,8 +146,9 @@ class AudioRepositoryImpl implements AudioRepository {
       if ((song.duration ?? 0) <= 0) {
         continue;
       }
-      // final artworkPath = await _cacheArtwork(song.id);
-      audioFiles.add(AudioFile.fromSongModel(song));
+      audioFiles.add(
+        AudioFile.fromSongModel(song, artworkPath: _artworkCache.pathFor(song.id)),
+      );
     }
 
     return audioFiles;
@@ -167,6 +156,7 @@ class AudioRepositoryImpl implements AudioRepository {
 
   @override
   Future<List<AudioFile>> fetchSongsByAlbum(String albumName) async {
+    _artworkCache.loadAllFromCache();
     bool perm = await _audioQuery.permissionsStatus();
     if (!perm) {
       perm = await _audioQuery.permissionsRequest();
@@ -193,7 +183,9 @@ class AudioRepositoryImpl implements AudioRepository {
       if ((song.duration ?? 0) <= 0) {
         continue;
       }
-      audioFiles.add(AudioFile.fromSongModel(song));
+      audioFiles.add(
+        AudioFile.fromSongModel(song, artworkPath: _artworkCache.pathFor(song.id)),
+      );
     }
 
     return audioFiles;

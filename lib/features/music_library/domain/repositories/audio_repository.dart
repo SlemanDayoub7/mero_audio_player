@@ -10,4 +10,7 @@ abstract class AudioRepository {
 
   Future<List<AudioFile>> fetchSongsByArtist(String artistName);
   Future<List<AudioFile>> fetchSongsByAlbum(String albumName);
+
+  /// يجلب الأغلفة الناقصة في الخلفية (لا يحجب الواجهة).
+  Future<void> prefetchArtworks();
 }

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum PlaySource { artist, playlist, audioList, album }
+enum PlaySource { artist, playlist, audioList, album, smart }
 
 // Audio metadata model for recently played
 class RecentlyPlayedAudio extends Equatable {

@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:hive/hive.dart';
 import 'package:just_audio/just_audio.dart';
 
+import 'package:mero_audio_player/core/constants/hive_boxes.dart';
 import 'package:mero_audio_player/features/audio_player/domain/entities/recently_played/recently_played_event.dart';
 import 'package:mero_audio_player/features/music_library/domain/repositories/audio_repository.dart';
 import 'package:mero_audio_player/features/playlist/domain/repositories/playlists_repository.dart';
@@ -19,6 +20,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   final PlaylistRepository playlistRepository;
   static const _boxName = 'recentlyPlayedBox';
   late Box _box;
+  late Box _playCountsBox;
   List<AudioFile> currentPlaylist;
   int? currentIndex;
   // Equalizer state
@@ -107,7 +109,52 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
 
     // Internal track change
     on<_InternalAudioChanged>((event, emit) {
+      _incrementPlayCount(event.audio.id);
       emit(_mapToState(current: event.audio));
+    });
+
+    // Remove an audio from the current queue
+    on<RemoveFromQueue>((event, emit) async {
+      final idx = currentPlaylist.indexWhere((a) => a.id == event.audio.id);
+      if (idx == -1) return;
+      final wasCurrent = idx == (currentIndex ?? -1);
+      final newPlaylist = List<AudioFile>.from(currentPlaylist)..removeAt(idx);
+
+      if (newPlaylist.isEmpty) {
+        await playerHandler.stop();
+        currentPlaylist = [];
+        emit(_mapToState(current: state.current));
+        return;
+      }
+
+      final currentPos = playerHandler.player.position;
+      final playing = playerHandler.player.playing;
+
+      final wasLast = currentIndex != null && currentIndex == currentPlaylist.length - 1;
+      final newInitIndex = currentIndex == null
+          ? 0
+          : wasLast
+              ? newPlaylist.length - 1
+              : (currentIndex! < idx ? currentIndex! : currentIndex! - 1);
+
+      await playerHandler.setPlaylist(
+        newPlaylist,
+        autoRun: false,
+        initIndex: newInitIndex,
+      );
+
+      if (wasCurrent || currentIndex == null) {
+        if (playing) {
+          await playerHandler.seek(currentPos);
+          await playerHandler.play();
+        }
+      }
+
+      currentPlaylist = newPlaylist;
+      final newCurrent = newInitIndex < newPlaylist.length
+          ? newPlaylist[newInitIndex]
+          : state.current;
+      emit(_mapToState(current: newCurrent));
     });
 
     on<TogglePlaybackMode>((event, emit) async {
@@ -168,6 +215,17 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     } else {
       _box = Hive.box(_boxName);
     }
+    if (!Hive.isBoxOpen(HiveBoxes.playCounts)) {
+      _playCountsBox = await Hive.openBox(HiveBoxes.playCounts);
+    } else {
+      _playCountsBox = Hive.box(HiveBoxes.playCounts);
+    }
+  }
+
+  void _incrementPlayCount(int id) {
+    try {
+      _playCountsBox.put(id, (_playCountsBox.get(id) ?? 0) + 1);
+    } catch (_) {}
   }
 
   void _emitCurrentFromPlayer(Emitter<AudioPlayerState> emit) async {
