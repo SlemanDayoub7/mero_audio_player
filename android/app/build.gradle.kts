@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.mero_audio_player"
+    namespace = "com.sleman.mero_audio_player"
     compileSdk = flutter.compileSdkVersion
     // Kept in sync with the Flutter SDK default (and with mero_focus) so the app
     // and every plugin build against the same NDK, avoiding version mismatch
@@ -30,7 +30,7 @@ android {
         applicationId = "com.sleman.mero_audio_player"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 24
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

@@ -20,4 +20,4 @@
 -keep public class com.antonkarpenko.ffmpegkit.FFmpegKit { *; }
 
 # Optional: keep your main app classes intact
--keep class com.example.mero_audio_player.** { *; }
+-keep class com.sleman.mero_audio_player.** { *; }

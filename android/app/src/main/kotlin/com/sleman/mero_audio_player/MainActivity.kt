@@ -1,4 +1,4 @@
-package com.example.mero_audio_player
+package com.sleman.mero_audio_player
 
 import android.os.Environment
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -23,7 +23,7 @@ class MainActivity: AudioServiceActivity()  {
             when (call.method) {
                 "openWriteSettings"->{
                     val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
-                    intent.data = Uri.parse("package:com.example.mero_audio_player")
+                    intent.data = Uri.parse("package:$packageName")
                     if (intent.resolveActivity(packageManager) != null) {
                         startActivity(intent)
                         result.success(null)
@@ -35,7 +35,7 @@ class MainActivity: AudioServiceActivity()  {
                     val inputPath = call.argument<String>("inputPath")
                     val startMs = call.argument<Int>("startMs") ?: 0
                     val endMs = call.argument<Int>("endMs") ?: 30000
-                    
+                    val name=call.argument<String>("name")
                     if (inputPath == null) {
                         result.error("INVALID_PATH", "Input path is null", null)
                         return@setMethodCallHandler
@@ -51,7 +51,7 @@ class MainActivity: AudioServiceActivity()  {
                     try {
                         // Create output file in cache directory
                         val outputFile = File.createTempFile(
-                            "trimmed_${UUID.randomUUID()}",
+                            name,
                             ".m4a",
                             cacheDir
                         )

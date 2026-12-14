@@ -1,4 +1,4 @@
-package com.example.mero_audio_player
+package com.sleman.mero_audio_player
 
 import android.media.*
 import java.io.File
