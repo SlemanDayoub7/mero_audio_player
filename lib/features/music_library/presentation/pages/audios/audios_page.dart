@@ -125,7 +125,7 @@ class _AudiosPageState extends State<AudiosPage> {
                               onTap:
                                   selectionMode
                                       ? () => toggleSelection(audio)
-                                      : null, // تشغيل عادي لو مش في وضع التحديد
+                                      : null,
                               onLongPress: () {
                                 setState(() {
                                   selectionMode = true;

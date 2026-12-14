@@ -9,7 +9,6 @@ import 'package:mero_audio_player/core/widgets/app_dialog.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 import 'package:mero_audio_player/features/audio_player/domain/entities/recently_played/recently_played_event.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/playlist/presentation/pages/add_to_playlist_page.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/control_icon_widget.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
@@ -41,7 +40,7 @@ class SelectionModeRowWidget extends StatelessWidget {
       alignment: AlignmentDirectional.bottomCenter,
       child: Container(
         margin: EdgeInsets.only(bottom: bottomMargin ?? 94.h),
-        decoration: BoxDecoration(color: globalBackgroundColor),
+        decoration: BoxDecoration(color: context.colors.surface),
         height: 70.h,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,

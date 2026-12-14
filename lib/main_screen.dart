@@ -1,12 +1,12 @@
-import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:mero_audio_player/core/constants/app_constants.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
+import 'package:mero_audio_player/core/themes/app_background_image.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_drawer.dart';
-import 'package:mero_audio_player/core/widgets/app_gradient_background.dart';
 import 'package:mero_audio_player/features/settings/presentation/pages/info/about_us_page.dart';
 import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/music_library/presentation/pages/albums/albums_list_page.dart';
@@ -16,7 +16,7 @@ import 'package:mero_audio_player/features/playlist/presentation/pages/playlist_
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/current_audio_widget.dart';
 import 'package:mero_audio_player/features/settings/presentation/pages/info/privacy_policy_page.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
-import 'core/services/update_service.dart';
+import 'package:mero_audio_player/core/services/update_service.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -30,7 +30,6 @@ class _MainScreenState extends State<MainScreen>
   late TabController _tabController;
   int _selectedIndex = 0;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  final String googleDriveFileId = '1FEjXRUOc9DvkbxYl5Vpn-PpqJcV4jbVz';
 
   final List<Widget?> _builtPages = List<Widget?>.filled(
     4,
@@ -38,17 +37,9 @@ class _MainScreenState extends State<MainScreen>
     growable: false,
   );
 
-  final List<({IconData icon, String label})> _tabs = [
-    (icon: Icons.library_music_outlined, label: ''),
-    (icon: Icons.queue_music_outlined, label: ''),
-    (icon: Icons.person_outline, label: ''),
-    (icon: Icons.album_outlined, label: ''),
-  ];
-
   @override
   void initState() {
     super.initState();
-    // Only the songs tab is built at startup; the other tabs are built on first open.
     _builtPages[0] = AudiosPage();
     _tabController = TabController(length: _builtPages.length, vsync: this);
     _tabController.addListener(() {
@@ -62,12 +53,11 @@ class _MainScreenState extends State<MainScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       UpdateService(
         context: context,
-        googleDriveFileId: googleDriveFileId,
+        googleDriveFileId: AppConstants.updateFileId,
       ).checkForUpdate();
     });
   }
 
-  /// Builds a tab page once, on its first visit.
   void _ensurePage(int index) {
     if (_builtPages[index] != null) return;
     _builtPages[index] = switch (index) {
@@ -96,6 +86,11 @@ class _MainScreenState extends State<MainScreen>
     }
   }
 
+  void _openPage(Widget page) {
+    _scaffoldKey.currentState?.closeDrawer();
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
+
   @override
   void dispose() {
     _tabController.dispose();
@@ -117,224 +112,104 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   Widget build(BuildContext context) {
-    final onSurface = context.onSurface;
-    final scheme = context.colors;
-    return SafeArea(
-      top: false,
-      bottom: true,
-      child: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          image:
-              globalBackgroundImagePath != null
-                  ? DecorationImage(
-                    image:
-                        (globalBackgroundImagePath ?? '').contains('assets')
-                            ? AssetImage(globalBackgroundImagePath ?? '')
-                            : FileImage(File(globalBackgroundImagePath!)),
-                    fit: BoxFit.cover,
-                  )
-                  : null,
-          gradient: gradientFromColor(globalBackgroundColor ?? Colors.black),
-        ),
-        child: Scaffold(
-          key: _scaffoldKey,
-          drawer: AppDrawer(
-            onChangeBackground:
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ChangeBackgroundPage(),
-                  ),
-                ),
-            onPrivacyPolicy:
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => PrivacyPolicyPage()),
-                ),
-            onAboutUs:
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => AboutUsPage()),
-                ),
-          ),
-          extendBodyBehindAppBar: true,
-          resizeToAvoidBottomInset: false,
-          backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            shadowColor: Colors.transparent,
-            scrolledUnderElevation: 0,
-            toolbarHeight: 0,
-            bottom: PreferredSize(
-              preferredSize: Size.fromHeight(96.h),
-              child: Column(
-                children: [
-                  // ===== Header =====
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: Row(
-                      children: [
-                        // Side drawer
-                        _HeaderIconButton(
-                          icon: Icons.menu_rounded,
-                          onTap: () => _scaffoldKey.currentState?.openDrawer(),
-                        ),
-                        const Spacer(),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              AppConstants.appTitle,
-                              style: TextStyles.titleLarge.copyWith(
-                                color: onSurface,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              LocaleKeys.audio.tr(),
-                              style: TextStyles.labelSmall.copyWith(
-                                color: context.onSurfaceMuted,
-                                letterSpacing: 4,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        // Settings button
-                        _HeaderIconButton(
-                          icon: Icons.tune_rounded,
-                          onTap: () => _scaffoldKey.currentState?.openDrawer(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-
-                  // ===== Segmented tabs =====
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: Container(
-                      height: 44.h,
-                      padding: EdgeInsets.all(4.r),
-                      decoration: BoxDecoration(
-                        color: context.surfaceTone,
-                        borderRadius: BorderRadius.circular(22.r),
-                      ),
-                      child: TabBar(
-                        controller: _tabController,
-                        dividerColor: Colors.transparent,
-                        indicatorSize: TabBarIndicatorSize.tab,
-                        // Animated indicator inside each tab
-                        indicator: BoxDecoration(
-                          color: scheme.primary.withOpacity(
-                            Theme.of(context).brightness == Brightness.light
-                                ? 0.90
-                                : 0.28,
-                          ),
-                          borderRadius: BorderRadius.circular(18.r),
-                        ),
-                        indicatorWeight: 0,
-                        labelColor: Colors.white,
-                        unselectedLabelColor: context.onSurfaceMuted,
-                        labelStyle: TextStyles.labelLarge.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                        unselectedLabelStyle: TextStyles.labelLarge.copyWith(
-                          color: context.onSurfaceMuted,
-                        ),
-                        tabs: List.generate(
-                          _tabs.length,
-                          (i) => Tab(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  _tabs[i].icon,
-                                  size: 15.sp,
-                                  color:
-                                      _selectedIndex == i
-                                          ? Colors.white
-                                          : context.onSurfaceMuted,
-                                ),
-                                SizedBox(width: 4.w),
-                                Flexible(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(_tabLabel(i)),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-                ],
-              ),
-            ),
-          ),
-          body: Stack(
+    return Scaffold(
+      key: _scaffoldKey,
+      drawer: AppDrawer(
+        onChangeBackground: () => _openPage(const ChangeBackgroundPage()),
+        onPrivacyPolicy: () => _openPage(const PrivacyPolicyPage()),
+        onAboutUs: () => _openPage(const AboutUsPage()),
+      ),
+      extendBodyBehindAppBar: true,
+      resizeToAvoidBottomInset: false,
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 0,
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(85.h),
+          child: Column(
             children: [
-              AppGradientBackground(),
-              Padding(
-                padding: EdgeInsets.only(top: 112.h, bottom: 94.h),
-                child: GestureDetector(
-                  onHorizontalDragEnd: (details) {
-                    final velocity = details.primaryVelocity;
-                    if (velocity == null) return;
-                    if (velocity > 0 && _selectedIndex > 0) {
-                      _selectTab(_selectedIndex - 1);
-                    } else if (velocity < 0 &&
-                        _selectedIndex < _builtPages.length - 1) {
-                      _selectTab(_selectedIndex + 1);
-                    }
-                  },
-                  child: IndexedStack(
-                    index: _selectedIndex,
-                    children: List.generate(
-                      _builtPages.length,
-                      (i) => _builtPages[i] ?? const SizedBox.shrink(),
+              SizedBox(
+                height: 25.h,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    context.emptySizedWidthMedium,
+                    Text(
+                      AppConstants.appTitle,
+                      style: TextStyles.displayMedium.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
+                    const Spacer(),
+                    InkWell(
+                      onTap: () => _scaffoldKey.currentState?.openDrawer(),
+                      child: Icon(
+                        Icons.settings,
+                        color: Colors.white,
+                        size: 25.sp,
+                      ),
+                    ),
+                    context.emptySizedWidthMedium,
+                  ],
                 ),
               ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: CurrentAudioWidget(),
+              TabBar(
+                isScrollable: true,
+                controller: _tabController,
+                indicatorPadding: EdgeInsets.zero,
+                padding: EdgeInsets.only(left: 15.w, right: 15.w, bottom: 5.h),
+                indicatorColor: Colors.white,
+                labelColor: Colors.white,
+                dividerColor: Colors.transparent,
+                indicatorWeight: 1.sp,
+                unselectedLabelColor: Colors.white70,
+                tabAlignment: TabAlignment.start,
+                labelPadding: EdgeInsetsDirectional.only(end: 35.w),
+                labelStyle: TextStyles.titleLarge,
+                unselectedLabelStyle: TextStyles.titleMedium,
+                tabs: List.generate(
+                  _builtPages.length,
+                  (index) => Tab(text: _tabLabel(index)),
+                ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _HeaderIconButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  const _HeaderIconButton({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12.r),
-      child: Container(
-        width: 40.w,
-        height: 40.w,
-        decoration: BoxDecoration(
-          color: context.surfaceTone,
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: Icon(icon, size: 22.sp, color: context.onSurface),
+      body: Stack(
+        children: [
+          const Positioned.fill(child: AppBackgroundImage()),
+          Padding(
+            padding: EdgeInsets.only(top: 122.h, bottom: 94.h),
+            child: GestureDetector(
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity;
+                if (velocity == null) return;
+                if (velocity > 0 && _selectedIndex > 0) {
+                  _selectTab(_selectedIndex - 1);
+                } else if (velocity < 0 &&
+                    _selectedIndex < _builtPages.length - 1) {
+                  _selectTab(_selectedIndex + 1);
+                }
+              },
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: List.generate(
+                  _builtPages.length,
+                  (i) => _builtPages[i] ?? const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+          const Align(
+            alignment: Alignment.bottomCenter,
+            child: CurrentAudioWidget(),
+          ),
+        ],
       ),
     );
   }

@@ -16,7 +16,6 @@ import 'package:mero_audio_player/features/audio_player/presentation/widgets/aud
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/current_audio_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/selection_mode_row_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/sort_order_playback_widget.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
 class AlbumDetailPage extends StatefulWidget {
@@ -103,7 +102,6 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                             itemBuilder: (context, index) {
                               final song = songs[index];
                               audios = songs;
-                              playSource = PlaySource.album;
                               return AudioWidget(
                                 audio: song,
                                 audios: songs,
@@ -121,7 +119,7 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
                                 onTap:
                                     selectionMode
                                         ? () => toggleSelection(song)
-                                        : null, // تشغيل عادي لو مش في وضع التحديد
+                                        : null,
                                 onLongPress: () {
                                   setState(() {
                                     selectionMode = true;

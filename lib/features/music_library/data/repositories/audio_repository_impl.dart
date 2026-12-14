@@ -1,18 +1,21 @@
 import 'dart:async';
 
+import 'package:mero_audio_player/core/preferences/sort_preferences.dart';
 import 'package:mero_audio_player/core/services/artwork_cache_service.dart';
 import 'package:mero_audio_player/core/services/media_query_stats.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import '../../domain/entities/audio_file/audio_file.dart';
 import '../../domain/repositories/audio_repository.dart';
 
-bool firstRun = true;
-String placeArtwork = '';
-
 class AudioRepositoryImpl implements AudioRepository {
+  AudioRepositoryImpl({SortPreferences? sortPreferences})
+    : _sortPreferences = sortPreferences ?? SortPreferences();
+
   final OnAudioQuery _audioQuery = OnAudioQuery();
   final ArtworkCacheService _artworkCache = ArtworkCacheService.instance;
+  final SortPreferences _sortPreferences;
+
+  bool _firstRun = true;
 
   // Folders you want to exclude (no trailing slash, lower-case for consistency)
   final List<String> _excludedFolders = [];
@@ -69,8 +72,8 @@ class AudioRepositoryImpl implements AudioRepository {
 
     MediaQueryStats.querySongs++;
     final songs = await _audioQuery.querySongs(
-      sortType: selectedSort,
-      orderType: orderType,
+      sortType: _sortPreferences.sortType,
+      orderType: _sortPreferences.orderType,
       uriType: UriType.EXTERNAL,
     );
 
@@ -95,8 +98,8 @@ class AudioRepositoryImpl implements AudioRepository {
     final audios = _toAudioFiles(filteredSongs, skipZeroDuration: false);
 
     // Clean up stale artworks in the background without delaying library rendering.
-    if (firstRun) {
-      firstRun = false;
+    if (_firstRun) {
+      _firstRun = false;
       unawaited(_artworkCache.removeMissing(songIds));
     }
 
@@ -112,8 +115,8 @@ class AudioRepositoryImpl implements AudioRepository {
       await _ensurePermission();
       MediaQueryStats.querySongs++;
       final songs = await _audioQuery.querySongs(
-        sortType: selectedSort,
-        orderType: orderType,
+        sortType: _sortPreferences.sortType,
+        orderType: _sortPreferences.orderType,
         uriType: UriType.EXTERNAL,
       );
       songIds =

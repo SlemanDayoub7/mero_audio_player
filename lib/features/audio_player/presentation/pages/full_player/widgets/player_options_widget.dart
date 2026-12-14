@@ -11,7 +11,6 @@ import 'package:mero_audio_player/features/audio_player/presentation/pages/full_
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/control_icon_widget.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 
 class PlayerOptionsWidget extends StatelessWidget {
   const PlayerOptionsWidget({super.key, required this.audioBloc});
@@ -63,7 +62,7 @@ class PlayerOptionsWidget extends StatelessWidget {
           child: Center(
             child: DropdownButton<PlaybackMode>(
               underline: const SizedBox.shrink(),
-              value: playbackMode,
+              value: audioBloc.state.playbackMode,
               menuWidth: 0.30.sw,
               selectedItemBuilder: (context) {
                 return PlaybackMode.values.map((type) {
@@ -108,14 +107,12 @@ class PlayerOptionsWidget extends StatelessWidget {
                       value: type,
                       child: Text(
                         label,
-                        style: TextStyles.bodyLarge.copyWith(
-                          color: onSurface,
-                        ),
+                        style: TextStyles.bodyLarge.copyWith(color: onSurface),
                       ),
                     );
                   }).toList(),
               onChanged: (newPlaybackMode) {
-                playbackMode = newPlaybackMode!;
+                if (newPlaybackMode == null) return;
                 audioBloc.add(
                   TogglePlaybackMode(playbackMode: newPlaybackMode),
                 );

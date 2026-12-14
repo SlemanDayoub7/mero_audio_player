@@ -2,152 +2,135 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hive_flutter/hive_flutter.dart' show Hive;
 
+import 'package:mero_audio_player/core/di/injection.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
+import 'package:mero_audio_player/core/preferences/sort_preferences.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 
 class SortOrderPlaybackWidget extends StatefulWidget {
-  final bool? showSortOrder;
-  const SortOrderPlaybackWidget({Key? key, this.showSortOrder = true})
-    : super(key: key);
+  final bool showSortOrder;
+
+  const SortOrderPlaybackWidget({super.key, this.showSortOrder = true});
 
   @override
-  _SortOrderPlaybackWidgetState createState() =>
+  State<SortOrderPlaybackWidget> createState() =>
       _SortOrderPlaybackWidgetState();
 }
 
 class _SortOrderPlaybackWidgetState extends State<SortOrderPlaybackWidget> {
+  late final SortPreferences _preferences = sl<SortPreferences>();
+
+  void _applySort() {
+    setState(() {});
+    context.read<AudioListBloc>().add(
+      SortAudioList(_preferences.sortType, _preferences.orderType),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final onSurface = context.onSurface;
-    final dropdownBg =
-        Theme.of(context).brightness == Brightness.light
-            ? (globalBackgroundColor ?? Colors.black).withOpacity(0.06)
-            : globalBackgroundColor;
+    final dropdownBg = context.colors.surfaceContainerHighest;
+
     return Row(
       mainAxisAlignment:
-          !widget.showSortOrder!
-              ? MainAxisAlignment.start
-              : MainAxisAlignment.spaceBetween,
+          widget.showSortOrder
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.start,
       children: [
         context.emptySizedWidthLow,
-        // Sort Dropdown
-        !widget.showSortOrder!
-            ? SizedBox.shrink()
-            : SizedBox(
-              width: (0.25).sw,
-              child: DropdownButton<SongSortType>(
-                dropdownColor: dropdownBg,
-                value: selectedSort,
-                iconEnabledColor: onSurface,
-                padding: EdgeInsets.zero,
-                isExpanded: true,
-                underline: SizedBox.shrink(),
-                hint: Text(
-                  'ترتيب حسب',
-                  style: TextStyles.titleSmall.copyWith(color: onSurface),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                items:
-                    SongSortType.values.map((type) {
-                      String label;
-                      switch (type) {
-                        case SongSortType.ARTIST:
-                          label = LocaleKeys.artist.tr();
-                          break;
-                        case SongSortType.DATE_ADDED:
-                          label = LocaleKeys.dateAdded.tr();
-                          break;
-                        case SongSortType.TITLE:
-                          label = LocaleKeys.title.tr();
-                          break;
-                        case SongSortType.ALBUM:
-                          label = LocaleKeys.album.tr();
-                          break;
-                        case SongSortType.DURATION:
-                          label = LocaleKeys.duration.tr();
-                          break;
-                        case SongSortType.SIZE:
-                          label = LocaleKeys.size.tr();
-                          break;
-                        case SongSortType.DISPLAY_NAME:
-                          label = LocaleKeys.displayName.tr();
-                          break;
-                      }
-                      return DropdownMenuItem<SongSortType>(
-                        value: type,
-                        child: Text(
-                          label,
-                          style: TextStyles.titleSmall.copyWith(color: onSurface),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      );
-                    }).toList(),
-                onChanged: (newSort) {
-                  setState(() {
-                    selectedSort = newSort!;
-                  });
-                  Hive.box('settings').put('sortType', selectedSort!.index);
-                  context.read<AudioListBloc>().add(
-                    SortAudioList(selectedSort!, orderType),
-                  );
-                },
+        if (widget.showSortOrder) ...[
+          SizedBox(
+            width: 0.25.sw,
+            child: DropdownButton<SongSortType>(
+              dropdownColor: dropdownBg,
+              value: _preferences.sortType,
+              iconEnabledColor: onSurface,
+              padding: EdgeInsets.zero,
+              isExpanded: true,
+              underline: const SizedBox.shrink(),
+              hint: Text(
+                'ترتيب حسب',
+                style: TextStyles.titleSmall.copyWith(color: onSurface),
+                overflow: TextOverflow.ellipsis,
               ),
+              items:
+                  SongSortType.values.map((type) {
+                    return DropdownMenuItem<SongSortType>(
+                      value: type,
+                      child: Text(
+                        _sortLabel(type),
+                        style: TextStyles.titleSmall.copyWith(color: onSurface),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+              onChanged: (newSort) {
+                if (newSort == null) return;
+                _preferences.setSortType(newSort);
+                _applySort();
+              },
             ),
-        !widget.showSortOrder!
-            ? SizedBox.shrink()
-            : SizedBox(
-              width: (0.25).sw,
-              child: DropdownButton<OrderType>(
-                dropdownColor: dropdownBg,
-                value: orderType,
-                iconEnabledColor: onSurface,
-                isExpanded: true,
-                underline: SizedBox.shrink(),
-                items:
-                    OrderType.values.map((type) {
-                      String label;
-                      switch (type) {
-                        case OrderType.ASC_OR_SMALLER:
-                          label = LocaleKeys.ascending.tr();
-                          break;
-                        case OrderType.DESC_OR_GREATER:
-                          label = LocaleKeys.descending.tr();
-                          break;
-                      }
-                      return DropdownMenuItem<OrderType>(
-                        value: type,
-                        child: Text(
-                          label,
-                          style: TextStyles.titleSmall.copyWith(color: onSurface),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      );
-                    }).toList(),
-                onChanged: (newOrder) {
-                  setState(() {
-                    orderType = newOrder!;
-                  });
-                  Hive.box('settings').put('orderType', orderType.index);
-                  context.read<AudioListBloc>().add(
-                    SortAudioList(selectedSort!, orderType),
-                  );
-                },
-              ),
+          ),
+          SizedBox(
+            width: 0.25.sw,
+            child: DropdownButton<OrderType>(
+              dropdownColor: dropdownBg,
+              value: _preferences.orderType,
+              iconEnabledColor: onSurface,
+              isExpanded: true,
+              underline: const SizedBox.shrink(),
+              items:
+                  OrderType.values.map((type) {
+                    return DropdownMenuItem<OrderType>(
+                      value: type,
+                      child: Text(
+                        type == OrderType.ASC_OR_SMALLER
+                            ? LocaleKeys.ascending.tr()
+                            : LocaleKeys.descending.tr(),
+                        style: TextStyles.titleSmall.copyWith(color: onSurface),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+              onChanged: (newOrder) {
+                if (newOrder == null) return;
+                _preferences.setOrderType(newOrder);
+                _applySort();
+              },
             ),
-        PlaybackModeDropDown(),
+          ),
+        ],
+        const PlaybackModeDropDown(),
         context.emptySizedWidthLow,
       ],
     );
+  }
+
+  String _sortLabel(SongSortType type) {
+    switch (type) {
+      case SongSortType.ARTIST:
+        return LocaleKeys.artist.tr();
+      case SongSortType.DATE_ADDED:
+        return LocaleKeys.dateAdded.tr();
+      case SongSortType.TITLE:
+        return LocaleKeys.title.tr();
+      case SongSortType.ALBUM:
+        return LocaleKeys.album.tr();
+      case SongSortType.DURATION:
+        return LocaleKeys.duration.tr();
+      case SongSortType.SIZE:
+        return LocaleKeys.size.tr();
+      case SongSortType.DISPLAY_NAME:
+        return LocaleKeys.displayName.tr();
+    }
   }
 }
 
@@ -157,43 +140,34 @@ class PlaybackModeDropDown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onSurface = context.onSurface;
-    final dropdownBg =
-        Theme.of(context).brightness == Brightness.light
-            ? (globalBackgroundColor ?? Colors.black).withOpacity(0.06)
-            : globalBackgroundColor;
+    final dropdownBg = context.colors.surfaceContainerHighest;
+
     return BlocBuilder<AudioPlayerBloc, AudioPlayerState>(
       builder: (context, state) {
         return SizedBox(
-          width: (0.25).sw,
+          width: 0.25.sw,
           child: DropdownButton<PlaybackMode>(
             value: state.playbackMode,
-            underline: SizedBox.shrink(),
+            underline: const SizedBox.shrink(),
             dropdownColor: dropdownBg,
             isExpanded: true,
-            icon:
-                playbackMode == PlaybackMode.shuffle
-                    ? Assets.icons.shuffle.svg(color: onSurface)
-                    : playbackMode == PlaybackMode.repeatOne
-                    ? Assets.icons.repeateOne.svg(color: onSurface)
-                    : Assets.icons.repeate.svg(color: onSurface),
+            icon: switch (state.playbackMode) {
+              PlaybackMode.shuffle => Assets.icons.shuffle.svg(
+                color: onSurface,
+              ),
+              PlaybackMode.repeatOne => Assets.icons.repeateOne.svg(
+                color: onSurface,
+              ),
+              PlaybackMode.repeatAll => Assets.icons.repeate.svg(
+                color: onSurface,
+              ),
+            },
             items:
                 PlaybackMode.values.map((type) {
-                  String label;
-                  switch (type) {
-                    case PlaybackMode.repeatAll:
-                      label = LocaleKeys.repeatAll.tr();
-                      break;
-                    case PlaybackMode.repeatOne:
-                      label = LocaleKeys.repeatCurrent.tr();
-                      break;
-                    case PlaybackMode.shuffle:
-                      label = LocaleKeys.shuffle.tr();
-                      break;
-                  }
                   return DropdownMenuItem<PlaybackMode>(
                     value: type,
                     child: Text(
-                      label,
+                      _playbackLabel(type),
                       maxLines: 2,
                       style: TextStyles.titleSmall.copyWith(color: onSurface),
                       overflow: TextOverflow.ellipsis,
@@ -201,8 +175,7 @@ class PlaybackModeDropDown extends StatelessWidget {
                   );
                 }).toList(),
             onChanged: (newPlaybackMode) {
-              playbackMode = newPlaybackMode!;
-
+              if (newPlaybackMode == null) return;
               context.read<AudioPlayerBloc>().add(
                 TogglePlaybackMode(playbackMode: newPlaybackMode),
               );
@@ -211,5 +184,16 @@ class PlaybackModeDropDown extends StatelessWidget {
         );
       },
     );
+  }
+
+  String _playbackLabel(PlaybackMode mode) {
+    switch (mode) {
+      case PlaybackMode.repeatAll:
+        return LocaleKeys.repeatAll.tr();
+      case PlaybackMode.repeatOne:
+        return LocaleKeys.repeatCurrent.tr();
+      case PlaybackMode.shuffle:
+        return LocaleKeys.shuffle.tr();
+    }
   }
 }

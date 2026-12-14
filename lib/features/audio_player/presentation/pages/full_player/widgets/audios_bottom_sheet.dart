@@ -10,8 +10,8 @@ import 'package:mero_audio_player/features/music_library/domain/entities/audio_f
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/audio_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/control_icon_widget.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
+import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 
 class AudiosBottomSheet extends StatefulWidget {
   final List<AudioFile> audios;
@@ -42,15 +42,13 @@ class _AudiosBottomSheetState extends State<AudiosBottomSheet> {
     _scrollController = ScrollController();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.initialIndex >= 0 &&
-          widget.initialIndex < _audios.length) {
+      if (widget.initialIndex >= 0 && widget.initialIndex < _audios.length) {
         final itemHeight = 65.h;
         final targetPosition = widget.initialIndex * itemHeight;
         final currentPosition = _scrollController.position.pixels;
 
         final distance = (targetPosition - currentPosition).abs();
 
-        // حساب المدة بما يتناسب مع المسافة، مثلا 1 مللي ثانية لكل بكسل، مع حد أدنى وأقصى
         final durationMs = distance.clamp(100, 500).toInt();
 
         _scrollController.animateTo(
@@ -79,15 +77,16 @@ class _AudiosBottomSheetState extends State<AudiosBottomSheet> {
 
   void _applyFilter() {
     final q = _query.trim().toLowerCase();
-    _filtered = q.isEmpty
-        ? _audios
-        : _audios
-              .where(
-                (a) =>
-                    a.title.toLowerCase().contains(q) ||
-                    (a.artist ?? '').toLowerCase().contains(q),
-              )
-              .toList();
+    _filtered =
+        q.isEmpty
+            ? _audios
+            : _audios
+                .where(
+                  (a) =>
+                      a.title.toLowerCase().contains(q) ||
+                      (a.artist ?? '').toLowerCase().contains(q),
+                )
+                .toList();
   }
 
   void _onSearchChanged(String value) {
@@ -102,6 +101,7 @@ class _AudiosBottomSheetState extends State<AudiosBottomSheet> {
     final onSurface = context.onSurface;
     final muted = context.onSurfaceMuted;
     final accent = context.colors.primary;
+    final playbackState = context.watch<AudioPlayerBloc>().state;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(
@@ -116,10 +116,8 @@ class _AudiosBottomSheetState extends State<AudiosBottomSheet> {
                   onChanged: _onSearchChanged,
                   style: TextStyles.bodyLarge.copyWith(color: onSurface),
                   decoration: InputDecoration(
-                    hintText: 'searchAudioFile'.tr(),
-                    hintStyle: TextStyles.bodyMedium.copyWith(
-                      color: muted,
-                    ),
+                    hintText: LocaleKeys.searchAudioFile.tr(),
+                    hintStyle: TextStyles.bodyMedium.copyWith(color: muted),
                     prefixIcon: Icon(Icons.search, color: onSurface),
                     filled: true,
                     fillColor: context.surfaceTone,
@@ -127,56 +125,58 @@ class _AudiosBottomSheetState extends State<AudiosBottomSheet> {
                       borderRadius: BorderRadius.circular(20.r),
                       borderSide: BorderSide.none,
                     ),
-                    contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 10.w),
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 0,
+                      horizontal: 10.w,
+                    ),
                   ),
                 ),
               ),
               Expanded(
-                child: _filtered.isEmpty
-                    ? Center(
-                        child: Text(
-                          'noResults'.tr(),
-                          style: TextStyles.displayMedium.copyWith(
-                            color: onSurface,
+                child:
+                    _filtered.isEmpty
+                        ? Center(
+                          child: Text(
+                            LocaleKeys.noResults.tr(),
+                            style: TextStyles.displayMedium.copyWith(
+                              color: onSurface,
+                            ),
                           ),
+                        )
+                        : ListView.builder(
+                          controller: _scrollController,
+                          padding: context.paddingLow,
+                          itemCount: _filtered.length,
+                          itemBuilder: (context, index) {
+                            final audio = _filtered[index];
+                            final isCurrent =
+                                audio.id == playbackState.current?.id;
+                            return Row(
+                              children: [
+                                if (isCurrent)
+                                  Assets.icons.play.svg(
+                                    width: 15.sp,
+                                    height: 15.sp,
+                                    color: accent,
+                                  ),
+                                Expanded(
+                                  child: AudioWidget(
+                                    showOptions: false,
+                                    audio: audio,
+                                    audios: _filtered,
+                                    playSourceL: playbackState.playSource,
+                                    playListName: playbackState.playlistName,
+                                  ),
+                                ),
+                                ControlIconWidget(
+                                  size: 25.sp,
+                                  svgGenImage: Assets.icons.removeAll,
+                                  onPressed: () => _removeFromQueue(audio),
+                                ),
+                              ],
+                            );
+                          },
                         ),
-                      )
-                    : ListView.builder(
-                        controller: _scrollController,
-                        padding: context.paddingLow,
-                        itemCount: _filtered.length,
-                        itemBuilder: (context, index) {
-                          final audio = _filtered[index];
-                          final isCurrent = audio.id == context
-                              .watch<AudioPlayerBloc>()
-                              .state
-                              .current
-                              ?.id;
-                          return Row(
-                            children: [
-                              if (isCurrent)
-                                Assets.icons.play.svg(
-                                  width: 15.sp,
-                                  height: 15.sp,
-                                  color: accent,
-                                ),
-                              Expanded(
-                                child: AudioWidget(
-                                  showOptions: false,
-                                  audio: audio,
-                                  audios: _filtered,
-                                  playSourceL: playSource!,
-                                ),
-                              ),
-                              ControlIconWidget(
-                                size: 25.sp,
-                                svgGenImage: Assets.icons.removeAll,
-                                onPressed: () => _removeFromQueue(audio),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
               ),
             ],
           ),

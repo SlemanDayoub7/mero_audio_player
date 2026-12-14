@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:media_store_plus/media_store_plus.dart';
+import 'package:mero_audio_player/core/background/background_cubit.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
+import 'package:mero_audio_player/core/themes/app_gradients.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_dialog.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
@@ -13,7 +15,6 @@ import 'package:mero_audio_player/features/music_library/presentation/bloc/album
 import 'package:mero_audio_player/features/music_library/presentation/bloc/artist_list/artist_list_bloc.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/playlist/presentation/pages/add_to_playlist_page.dart';
 import 'package:mero_audio_player/core/services/media_store_service.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
@@ -28,12 +29,10 @@ void showAudioOptionsBottomSheet(
   String? playlistName,
   String? artistName,
 }) {
+  final background = context.read<BackgroundCubit>().state.color;
   showModalBottomSheet(
     context: context,
-    backgroundColor:
-        Theme.of(context).brightness == Brightness.light
-            ? (globalBackgroundColor ?? Colors.black).withOpacity(0.06)
-            : globalBackgroundColor,
+    backgroundColor: background,
     isScrollControlled: true,
     constraints: BoxConstraints(maxHeight: 300.h),
     shape: RoundedRectangleBorder(
@@ -67,14 +66,11 @@ class AudioOptionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final background = context.read<BackgroundCubit>().state.color;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.vertical(top: Radius.circular(15.r)),
-        gradient: gradientFromColor(
-          Theme.of(context).brightness == Brightness.light
-              ? (globalBackgroundColor ?? Colors.black).withOpacity(0.06)
-              : (globalBackgroundColor ?? Colors.black),
-        ), // assuming gradient getter
+        gradient: AppGradients.background(background),
       ),
       padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
       child: Column(

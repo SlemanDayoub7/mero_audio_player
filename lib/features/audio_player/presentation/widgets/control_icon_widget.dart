@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
 
 class ControlIconWidget extends StatelessWidget {
@@ -40,9 +39,9 @@ class ControlIconWidget extends StatelessWidget {
             border:
                 borderColor != null ? Border.all(color: borderColor!) : null,
             shape: BoxShape.circle,
-            color: (globalBackgroundColor ?? Colors.black).withOpacity(
-              opacity ?? 0.5,
-            ),
+            color: Theme.of(
+              context,
+            ).colorScheme.surface.withOpacity(opacity ?? 0.5),
           ),
           child:
               svgGenImage != null

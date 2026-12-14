@@ -12,7 +12,6 @@ import 'package:mero_audio_player/features/audio_player/presentation/bloc/audio_
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/audio_art_work_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/audio_options_sheet.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/mini_music_visualizer_widget.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 
 class AudioWidget extends StatelessWidget {
   const AudioWidget({
@@ -45,29 +44,28 @@ class AudioWidget extends StatelessWidget {
   final String? image;
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final onSurface = context.onSurface;
-    final muted = context.onSurfaceMuted;
+    final onTapPlay =
+        onTap ??
+        () {
+          final openAudios = audios;
+          final queue =
+              (openAudios == null || openAudios.isEmpty)
+                  ? context.read<AudioListBloc>().fullList
+                  : openAudios;
+          context.read<AudioPlayerBloc>().add(
+            PlayAudio(
+              audio: audio,
+              audios: queue,
+              source: playSourceL,
+              playlistName: playListName,
+            ),
+          );
+        };
     return InkWell(
-      onTap:
-          onTap ??
-          () {
-            playSource = playSourceL;
-            context.read<AudioPlayerBloc>().add(
-              audios!.isEmpty
-                  ? PlayAudio(
-                    audio: audio,
-                    audios: context.read<AudioListBloc>().fullList,
-                  )
-                  : PlayAudio(audio: audio, audios: audios!),
-            );
-          },
+      onTap: onTapPlay,
       onLongPress: onLongPress,
       child: Container(
-        color:
-            isSelected
-                ? scheme.primary.withOpacity(0.18) // لون خلفية عند التحديد
-                : Colors.transparent,
+        color: isSelected ? Colors.blue.withOpacity(0.3) : Colors.transparent,
         height: 65.h,
         padding: context.paddingLow,
         child: Row(
@@ -88,12 +86,14 @@ class AudioWidget extends StatelessWidget {
                   Text(
                     audio.title,
                     maxLines: 1,
-                    style: TextStyles.headlineMedium.copyWith(color: onSurface),
+                    style: TextStyles.headlineMedium.copyWith(
+                      color: Colors.white,
+                    ),
                   ),
                   Text(
                     audio.artistOrUnknown,
                     maxLines: 1,
-                    style: TextStyles.bodyMedium.copyWith(color: muted),
+                    style: TextStyles.bodyMedium.copyWith(color: Colors.white),
                   ),
                 ],
               ),
@@ -112,10 +112,7 @@ class AudioWidget extends StatelessWidget {
                       playlistName: playListName,
                     );
                   },
-                  icon: Icon(
-                    Icons.more_vert,
-                    color: muted,
-                  ),
+                  icon: Icon(Icons.more_vert, color: Colors.white),
                 ),
           ],
         ),

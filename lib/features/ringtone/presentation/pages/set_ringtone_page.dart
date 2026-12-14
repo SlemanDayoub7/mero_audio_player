@@ -15,7 +15,6 @@ import 'package:mero_audio_player/features/ringtone/presentation/bloc/ringtone_e
 import 'package:mero_audio_player/features/ringtone/presentation/bloc/ringtone_state.dart';
 import 'package:mero_audio_player/features/ringtone/presentation/widgets/wave_slider.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/control_icon_widget.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 import 'package:ringtone_set_plus/ringtone_set_plus.dart';
@@ -39,7 +38,12 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
     'com.example.mero_audio_player/audio_trimmer',
   );
 
-  Future<String?> _trimAudio(String inputPath, int startMs, int endMs, String fileName) async {
+  Future<String?> _trimAudio(
+    String inputPath,
+    int startMs,
+    int endMs,
+    String fileName,
+  ) async {
     try {
       final String? outputPath = await platform.invokeMethod('trimAudio', {
         'inputPath': inputPath,
@@ -52,7 +56,6 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
       return null;
     }
   }
-
 
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -80,7 +83,7 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
         widget.audioFile.data!,
         (start * 1000).round(),
         (end * 1000).round(),
-        "name"
+        "name",
       );
 
       if (trimmedPath == null) {
@@ -88,9 +91,7 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
         return;
       }
 
-      final success = await RingtoneSet.setRingtoneFromFile(
-        File(trimmedPath),
-      );
+      final success = await RingtoneSet.setRingtoneFromFile(File(trimmedPath));
 
       if (!mounted) return;
 
@@ -127,29 +128,28 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
 
     final fileName = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Save As'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            hintText: 'Enter file name',
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Save As'),
+            content: TextField(
+              controller: controller,
+              decoration: const InputDecoration(hintText: 'Enter file name'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (controller.text.trim().isNotEmpty) {
+                    Navigator.pop(context, controller.text.trim());
+                  }
+                },
+                child: const Text('Save'),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                Navigator.pop(context, controller.text.trim());
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
     );
 
     if (fileName == null) return;
@@ -164,7 +164,7 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
         widget.audioFile.data!,
         (start * 1000).round(),
         (end * 1000).round(),
-        fileName
+        fileName,
       );
 
       if (trimmedPath == null) {
@@ -185,19 +185,16 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
     }
   }
 
-  Future<void> _saveWithMediaStore(
-      String trimmedPath
-
-      ) async {
+  Future<void> _saveWithMediaStore(String trimmedPath) async {
     final mediaStore = MediaStore();
 
     await mediaStore.saveFile(
       tempFilePath: trimmedPath,
       dirType: DirType.audio, // Music folder
-      dirName:DirName.music , // optional custom folder
-
+      dirName: DirName.music, // optional custom folder
     );
   }
+
   @override
   void initState() {
     start = 0;
@@ -215,118 +212,115 @@ class _SetRingtonePageState extends State<SetRingtonePage> {
           Container(color: Colors.white.withOpacity(0.1)),
           _isLoading || _isTrimming
               ? Center(
-            child: Text(
-              LocaleKeys.setting_ringtone.tr(),
-              style: TextStyles.headlineLarge.copyWith(color: Colors.white),
-            ),
-          )
+                child: Text(
+                  LocaleKeys.setting_ringtone.tr(),
+                  style: TextStyles.headlineLarge.copyWith(color: Colors.white),
+                ),
+              )
               : ListView(
-            children: [
-              SizedBox(height: 50.h),
-              BlocBuilder<SetRingToneBloc, SetRingToneState>(
-                builder: (context, state) {
-                  final bloc = context.read<SetRingToneBloc>();
-                  final isPlaying = state is SetRingTonePlaying;
-                  final currentPosition = state.position;
+                children: [
+                  SizedBox(height: 50.h),
+                  BlocBuilder<SetRingToneBloc, SetRingToneState>(
+                    builder: (context, state) {
+                      final bloc = context.read<SetRingToneBloc>();
+                      final isPlaying = state is SetRingTonePlaying;
+                      final currentPosition = state.position;
 
-                  return Column(
+                      return Column(
+                        children: [
+                          WaveSlider(
+                            positionTextColor: Colors.white,
+                            currentProgress:
+                                currentPosition.inMilliseconds / 1000,
+                            backgroundColor: Colors.grey.shade300,
+                            heightWaveSlider: 200.h,
+                            widthWaveSlider: 0.98.sw,
+                            duration:
+                                (widget.audioFile.duration! / 1000).toDouble(),
+                            callbackStart: (duration) {
+                              setState(() => start = duration);
+                              bloc.add(
+                                RestartAudio(
+                                  widget.audioFile.data!,
+                                  start,
+                                  end,
+                                  loop: loop,
+                                ),
+                              );
+                            },
+                            callbackEnd: (duration) {
+                              setState(() => end = duration);
+                              bloc.add(
+                                RestartAudio(
+                                  widget.audioFile.data!,
+                                  start,
+                                  end,
+                                  loop: loop,
+                                ),
+                              );
+                            },
+                          ),
+                          Text(
+                            "${currentPosition.inMinutes}:${(currentPosition.inSeconds % 60).toString().padLeft(2, '0')}",
+                            style: TextStyles.titleLarge.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          ControlIconWidget(
+                            size: 70.sp,
+                            svgGenImage:
+                                isPlaying
+                                    ? Assets.icons.pause
+                                    : Assets.icons.play,
+                            onPressed: () {
+                              isPlaying
+                                  ? bloc.add(PauseAudio())
+                                  : bloc.add(
+                                    PlayAudio(
+                                      widget.audioFile.data!,
+                                      start,
+                                      end,
+                                      loop: loop,
+                                    ),
+                                  );
+                            },
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  SizedBox(height: 20.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      WaveSlider(
-                        positionTextColor: Colors.white,
-                        currentProgress:
-                        currentPosition.inMilliseconds / 1000,
-                        backgroundColor: Colors.grey.shade300,
-                        heightWaveSlider: 200.h,
-                        widthWaveSlider: 0.98.sw,
-                        duration:
-                        (widget.audioFile.duration! / 1000).toDouble(),
-                        callbackStart: (duration) {
-                          setState(() => start = duration);
-                          bloc.add(
-                            RestartAudio(
-                              widget.audioFile.data!,
-                              start,
-                              end,
-                              loop: loop,
-                            ),
-                          );
-                        },
-                        callbackEnd: (duration) {
-                          setState(() => end = duration);
-                          bloc.add(
-                            RestartAudio(
-                              widget.audioFile.data!,
-                              start,
-                              end,
-                              loop: loop,
-                            ),
-                          );
-                        },
-                      ),
-                      Text(
-                        "${currentPosition.inMinutes}:${(currentPosition.inSeconds % 60).toString().padLeft(2, '0')}",
-                        style: TextStyles.titleLarge.copyWith(
-                          color: Colors.white,
+                      ElevatedButton.icon(
+                        onPressed: _setAsRingtone,
+                        icon: const Icon(
+                          Icons.ring_volume,
+                          color: Colors.black87,
+                        ),
+                        label: Text(
+                          'Set as Ringtone',
+                          style: TextStyles.titleMedium.copyWith(
+                            color: Colors.black87,
+                          ),
                         ),
                       ),
-                      ControlIconWidget(
-                        size: 70.sp,
-                        svgGenImage:
-                        isPlaying
-                            ? Assets.icons.pause
-                            : Assets.icons.play,
-                        onPressed: () {
-                          isPlaying
-                              ? bloc.add(PauseAudio())
-                              : bloc.add(
-                            PlayAudio(
-                              widget.audioFile.data!,
-                              start,
-                              end,
-                              loop: loop,
-                            ),
-                          );
-                        },
+                      SizedBox(width: 12.w),
+                      ElevatedButton.icon(
+                        onPressed: _trimAndSaveAs,
+                        icon: const Icon(Icons.cut, color: Colors.black87),
+                        label: Text(
+                          'Trim & Save As',
+                          style: TextStyles.titleMedium.copyWith(
+                            color: Colors.black87,
+                          ),
+                        ),
                       ),
                     ],
-                  );
-                },
-              ),
-              SizedBox(height: 20.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: _setAsRingtone,
-                    icon: Icon(
-                      Icons.ring_volume,
-                      color: globalBackgroundColor,
-                    ),
-                    label: Text(
-                      'Set as Ringtone',
-                      style: TextStyles.titleMedium.copyWith(
-                        color: globalBackgroundColor,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  ElevatedButton.icon(
-                    onPressed: _trimAndSaveAs,
-                    icon: Icon(
-                      Icons.cut,
-                      color: globalBackgroundColor,
-                    ),
-                    label: Text(
-                      'Trim & Save As',
-                      style: TextStyles.titleMedium.copyWith(
-                        color: globalBackgroundColor,
-                      ),
-                    ),
                   ),
                 ],
               ),
-            ],
-          ),
         ],
       ),
     );

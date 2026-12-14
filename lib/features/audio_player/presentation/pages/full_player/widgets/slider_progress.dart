@@ -38,8 +38,8 @@ class SliderProgress extends StatelessWidget {
         value: valueSeconds,
 
         max: maxSeconds > 0 ? maxSeconds : 1,
-        activeColor: Theme.of(context).colorScheme.primary,
-        inactiveColor: Colors.white24,
+        activeColor: Colors.white,
+        inactiveColor: Colors.grey.withOpacity(0.5),
         onChanged: (v) => onSeek(Duration(seconds: v.toInt())),
       ),
     );

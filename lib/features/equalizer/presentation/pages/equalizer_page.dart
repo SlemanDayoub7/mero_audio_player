@@ -1,45 +1,35 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:async';
 import 'package:equalizer_flutter/equalizer_flutter.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mero_audio_player/core/background/background_cubit.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_circular_progress_indicator.dart';
 import 'package:mero_audio_player/core/widgets/generic_app_bar.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 
-bool enableCustomEQ = false;
-String? selectedPreset;
-
 class EqualizerPage extends StatefulWidget {
-  const EqualizerPage({Key? key}) : super(key: key);
+  const EqualizerPage({super.key});
 
   @override
   State<EqualizerPage> createState() => _EqualizerPageState();
 }
 
 class _EqualizerPageState extends State<EqualizerPage> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-  }
+  bool _enableCustomEq = false;
 
   @override
   Widget build(BuildContext context) {
+    final background = context.watch<BackgroundCubit>().state.color;
     return SafeArea(
       top: false,
 
       bottom: true,
       child: Scaffold(
-        backgroundColor: globalBackgroundColor,
+        backgroundColor: background,
         appBar: GenericAppBar(title: LocaleKeys.equalizer.tr()),
         body: ListView(
           padding: context.paddingLow,
@@ -54,13 +44,13 @@ class _EqualizerPageState extends State<EqualizerPage> {
                   LocaleKeys.enable_custom_equalizer.tr(),
                   style: TextStyles.titleLarge.copyWith(color: Colors.white),
                 ),
-                value: enableCustomEQ,
-                activeColor: globalBackgroundColor,
+                value: _enableCustomEq,
+                activeColor: background,
                 thumbColor: const WidgetStatePropertyAll(Colors.white),
                 onChanged: (value) {
                   EqualizerFlutter.setEnabled(value);
                   setState(() {
-                    enableCustomEQ = value;
+                    _enableCustomEq = value;
                   });
                 },
               ),
@@ -71,10 +61,12 @@ class _EqualizerPageState extends State<EqualizerPage> {
               builder: (context, snapshot) {
                 return snapshot.connectionState == ConnectionState.done
                     ? CustomEQ(
-                      enableCustomEQ,
+                      _enableCustomEq,
                       snapshot.data!,
                       onChanged: () {
-                        setState(() {});
+                        setState(() {
+                          _enableCustomEq = true;
+                        });
                       },
                     )
                     : AppCircularProgressIndicator();
@@ -103,6 +95,7 @@ class _CustomEQState extends State<CustomEQ> {
   late Future<List<String>> fetchPresets;
   late Future<List<int>> centerFreqs;
   List<double> bandLevels = [];
+  String? _selectedPreset;
 
   @override
   void initState() {
@@ -127,7 +120,7 @@ class _CustomEQState extends State<CustomEQ> {
   void _onSliderChanged(int bandId, double value) {
     setState(() {
       bandLevels[bandId] = value;
-      selectedPreset = null;
+      _selectedPreset = null;
     });
     EqualizerFlutter.setBandLevel(bandId, value.toInt());
   }
@@ -159,6 +152,7 @@ class _CustomEQState extends State<CustomEQ> {
   }
 
   Widget _buildPresetSelector(Function onChanged) {
+    final background = context.watch<BackgroundCubit>().state.color;
     final presets = [
       LocaleKeys.flat.tr(),
       LocaleKeys.bass_booster.tr(),
@@ -194,7 +188,7 @@ class _CustomEQState extends State<CustomEQ> {
               runSpacing: 8,
               children:
                   presets.map((preset) {
-                    final bool isSelected = selectedPreset == preset;
+                    final bool isSelected = _selectedPreset == preset;
                     return ChoiceChip(
                       disabledColor: Colors.black,
                       label: Text(
@@ -204,14 +198,12 @@ class _CustomEQState extends State<CustomEQ> {
                         ),
                       ),
                       selected: isSelected,
-                      selectedColor: globalBackgroundColor,
+                      selectedColor: background,
                       backgroundColor: Colors.grey.shade800,
                       onSelected: (selected) {
                         if (selected) {
-                          if (!enableCustomEQ) {
+                          if (!widget.enabled) {
                             EqualizerFlutter.setEnabled(true);
-
-                            enableCustomEQ = true;
                             onChanged();
                           }
                           _applyPreset(preset);
@@ -227,7 +219,7 @@ class _CustomEQState extends State<CustomEQ> {
   }
 
   Future<void> _applyPreset(String presetName) async {
-    setState(() => selectedPreset = presetName);
+    setState(() => _selectedPreset = presetName);
 
     Map<String, List<double>> presetValues = {
       LocaleKeys.flat.tr(): List.filled(5, 0.0),

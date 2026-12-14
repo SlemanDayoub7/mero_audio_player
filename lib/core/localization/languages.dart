@@ -10,7 +10,6 @@ import 'package:mero_audio_player/features/music_library/presentation/bloc/album
 import 'package:mero_audio_player/features/music_library/presentation/bloc/artist_list/artist_list_bloc.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/gen/fonts.gen.dart';
 import 'package:mero_audio_player/main_screen.dart';
 
@@ -482,7 +481,7 @@ class CompactLanguageDropdown extends StatelessWidget {
           elevation: 8,
 
           style: TextStyles.titleLarge.copyWith(color: Colors.white),
-          dropdownColor: globalBackgroundColor,
+          dropdownColor: Theme.of(context).colorScheme.surface,
           onChanged: (Languages? newLanguage) async {
             if (newLanguage == null) return;
 

@@ -16,8 +16,7 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mero_audio_player/core/constants/hive_boxes.dart';
-import 'package:mero_audio_player/core/di/injection.dart'
-    show orderType, selectedSort;
+import 'package:mero_audio_player/core/preferences/sort_preferences.dart';
 import 'package:mero_audio_player/core/services/artwork_cache_service.dart';
 import 'package:mero_audio_player/core/services/media_query_stats.dart';
 import 'package:mero_audio_player/features/music_library/data/repositories/audio_repository_impl.dart';
@@ -138,9 +137,6 @@ Future<void> main() async {
   final artworksBox = await Hive.openBox<Artwork>(HiveBoxes.artworks);
   final countsBox = await Hive.openBox(HiveBoxes.playCounts);
 
-  selectedSort = SongSortType.TITLE;
-  orderType = OrderType.ASC_OR_SMALLER;
-
   final query = OnAudioQuery();
   var granted = await query.permissionsStatus();
   if (!granted) {
@@ -177,7 +173,12 @@ Future<void> main() async {
   await _seedArtworks(artworksBox, songIds, tempDir);
 
   final cache = ArtworkCacheService.instance;
-  final repo = AudioRepositoryImpl();
+  final repo = AudioRepositoryImpl(
+    sortPreferences: SortPreferences(
+      sortType: SongSortType.TITLE,
+      orderType: OrderType.ASC_OR_SMALLER,
+    ),
+  );
 
   final results = <_Measurement>[];
 

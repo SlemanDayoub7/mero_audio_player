@@ -18,7 +18,6 @@ import 'package:mero_audio_player/features/audio_player/presentation/widgets/sel
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/sort_order_playback_widget.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 
 import '../bloc/playlist_bloc.dart';
 
@@ -111,8 +110,6 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
                       // },
                       itemBuilder: (context, index) {
                         final audio = audios[index];
-                        playSource = PlaySource.playlist;
-                        currentPlayListName = widget.playlist.name;
                         return Row(
                           key: ValueKey(audio.id),
                           children: [
@@ -126,7 +123,7 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
                                 onTap:
                                     selectionMode
                                         ? () => toggleSelection(audio)
-                                        : null, // تشغيل عادي لو مش في وضع التحديد
+                                        : null,
                                 onLongPress: () {
                                   setState(() {
                                     selectionMode = true;

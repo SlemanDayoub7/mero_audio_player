@@ -5,17 +5,25 @@ abstract class AudioPlayerState extends Equatable {
   final PlaybackMode playbackMode;
   final double speed;
   final PlaySource playSource;
+  final String playlistName;
   const AudioPlayerState({
     this.playSource = PlaySource.audioList,
     this.current,
     this.playbackMode = PlaybackMode.repeatAll,
     this.speed = 1.0,
+    this.playlistName = '',
   });
 
   bool get isPlaying => this is AudioPlayerPlaying;
 
   @override
-  List<Object?> get props => [current ?? '', playbackMode, speed, playSource];
+  List<Object?> get props => [
+    current ?? '',
+    playbackMode,
+    speed,
+    playSource,
+    playlistName,
+  ];
 }
 
 class AudioPlayerInitial extends AudioPlayerState {
@@ -27,12 +35,14 @@ class AudioPlayerPlaying extends AudioPlayerState {
     AudioFile? current,
     required PlaybackMode playbackMode,
     required PlaySource playSource,
+    String playlistName = '',
     double speed = 1.0,
   }) : super(
          current: current,
          playbackMode: playbackMode,
          speed: speed,
          playSource: playSource,
+         playlistName: playlistName,
        );
 }
 
@@ -41,11 +51,13 @@ class AudioPlayerPaused extends AudioPlayerState {
     AudioFile? current,
     required PlaybackMode playbackMode,
     required PlaySource playSource,
+    String playlistName = '',
     double speed = 1.0,
   }) : super(
          current: current,
          playbackMode: playbackMode,
          speed: speed,
          playSource: playSource,
+         playlistName: playlistName,
        );
 }

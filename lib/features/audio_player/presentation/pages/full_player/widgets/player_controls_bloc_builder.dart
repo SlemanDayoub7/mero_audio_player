@@ -61,33 +61,18 @@ class PlayerControlsBlocBuilder extends StatelessWidget {
               initialData: player.playing,
               builder: (context, snapshot) {
                 final isPlaying = snapshot.data ?? false;
-                final accent = Theme.of(context).colorScheme.primary;
-                return Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: accent.withOpacity(0.16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withOpacity(0.35),
-                        blurRadius: 28.r,
-                        spreadRadius: 2.r,
-                      ),
-                    ],
-                  ),
-                  padding: EdgeInsets.all(6.r),
-                  child: ControlIconWidget(
-                    onPressed: () {
-                      if (isPlaying) {
-                        audioBloc.add(PauseAudio());
-                      } else {
-                        audioBloc.add(ResumeAudio());
-                      }
-                    },
-                    size: 58.sp,
-                    opacity: 0.85,
-                    svgGenImage:
-                        isPlaying ? Assets.icons.pause : Assets.icons.play,
-                  ),
+                return ControlIconWidget(
+                  onPressed: () {
+                    if (isPlaying) {
+                      audioBloc.add(PauseAudio());
+                    } else {
+                      audioBloc.add(ResumeAudio());
+                    }
+                  },
+                  size: 65.sp,
+                  opacity: 0.8,
+                  svgGenImage:
+                      isPlaying ? Assets.icons.pause : Assets.icons.play,
                 );
               },
             ),

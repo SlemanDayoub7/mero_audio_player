@@ -7,11 +7,11 @@ import 'package:hive/hive.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mero_audio_player/core/constants/hive_boxes.dart';
 import 'package:mero_audio_player/core/services/artwork_cache_service.dart';
-import 'package:mero_audio_player/features/music_library/data/repositories/audio_repository_impl.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 
 class AudioPlayerHandler extends BaseAudioHandler
     with QueueHandler, SeekHandler {
+  final String fallbackArtworkPath;
   final _player = AudioPlayer();
 
   AudioPlayer get player => _player;
@@ -37,7 +37,7 @@ class AudioPlayerHandler extends BaseAudioHandler
   Timer? _saveTimer;
   Duration _lastSavedPosition = Duration.zero;
 
-  /// يفتح صندوق الجلسة (يُستدعى مرة واحدة في constructor).
+  /// Opens the session box once, on first use.
   Future<void> _initSessionBox() async {
     if (!Hive.isBoxOpen(HiveBoxes.session)) {
       _sessionBox = await Hive.openBox(HiveBoxes.session);
@@ -46,7 +46,7 @@ class AudioPlayerHandler extends BaseAudioHandler
     }
   }
 
-  /// يبدأ حفظ الموضع دورياً (كل ثانية) أثناء التشغيل.
+  /// Persists the playback position once per second while playing.
   void _startPeriodicSave() {
     _saveTimer?.cancel();
     _saveTimer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -60,7 +60,7 @@ class AudioPlayerHandler extends BaseAudioHandler
     });
   }
 
-  /// يحفظ جلسة الاستماع كاملة: القائمة + الفهرس + الموضع.
+  /// Saves the full listening session: queue, index and position.
   Future<void> saveSession(
     List<AudioFile> audios,
     int index, {
@@ -77,12 +77,12 @@ class AudioPlayerHandler extends BaseAudioHandler
         _lastSavedPosition = position;
       }
     } catch (e) {
-      // تجاهل أخطاء الحفظ.
+      // Ignore save failures.
     }
   }
 
-  /// يسترجع الجلسة المحفوظة (إن وُجدت).
-  /// يرجع قائمة [AudioFile] والفهرس والموضع أو nullات.
+  /// Restores the saved session when available.
+  /// Returns the queue, index and position, or nulls.
   Future<({List<AudioFile> audios, int index, Duration position})?>
   restoreSession() async {
     await _initSessionBox();
@@ -90,15 +90,15 @@ class AudioPlayerHandler extends BaseAudioHandler
     try {
       final raw = _sessionBox!.get(HiveBoxes.sessionPlaylist);
       if (raw is! List) return null;
-      final audios = raw
-          .whereType<Map>()
-          .map((m) => AudioFileMapper.fromMap(Map<String, dynamic>.from(m)))
-          .toList();
-      final index = _sessionBox!.get(HiveBoxes.sessionIndex, defaultValue: 0) as int;
-      final posMs = _sessionBox!.get(
-            HiveBoxes.sessionPosition,
-            defaultValue: 0,
-          ) as int;
+      final audios =
+          raw
+              .whereType<Map>()
+              .map((m) => AudioFileMapper.fromMap(Map<String, dynamic>.from(m)))
+              .toList();
+      final index =
+          _sessionBox!.get(HiveBoxes.sessionIndex, defaultValue: 0) as int;
+      final posMs =
+          _sessionBox!.get(HiveBoxes.sessionPosition, defaultValue: 0) as int;
       return (
         audios: audios,
         index: index,
@@ -109,7 +109,7 @@ class AudioPlayerHandler extends BaseAudioHandler
     }
   }
 
-  /// يمسح الجلسة المحفوظة (عند إيقاف+مسح القائمة مثلاً).
+  /// Clears the saved session.
   Future<void> clearSession() async {
     await _initSessionBox();
     _saveTimer?.cancel();
@@ -118,7 +118,7 @@ class AudioPlayerHandler extends BaseAudioHandler
     _sessionBox?.delete(HiveBoxes.sessionPosition);
   }
 
-  AudioPlayerHandler() {
+  AudioPlayerHandler({required this.fallbackArtworkPath}) {
     _player.playerStateStream.listen((state) {
       playbackState.add(
         playbackState.value.copyWith(
@@ -198,7 +198,7 @@ class AudioPlayerHandler extends BaseAudioHandler
 
     for (var a in audios) {
       try {
-        var uri = Uri.file(placeArtwork);
+        var uri = Uri.file(fallbackArtworkPath);
         String? cachedPath = a.artworkFilePath;
         if (cachedPath == null || !File(cachedPath).existsSync()) {
           cachedPath = ArtworkCacheService.instance.pathFor(a.id);
@@ -266,7 +266,7 @@ class AudioPlayerHandler extends BaseAudioHandler
       mediaItem.add(items.first);
     }
 
-    // 💾 حفظ الجلسة كاملة (القائمة + الفهرس).
+    // Save the full session: queue and index.
     await _initSessionBox();
     _startPeriodicSave();
     try {
@@ -274,7 +274,7 @@ class AudioPlayerHandler extends BaseAudioHandler
       _sessionBox!.put(HiveBoxes.sessionPlaylist, serialized);
       _sessionBox!.put(HiveBoxes.sessionIndex, initIndex ?? 0);
     } catch (e) {
-      // تجاهل أخطاء الحفظ.
+      // Ignore save failures.
     }
   }
 

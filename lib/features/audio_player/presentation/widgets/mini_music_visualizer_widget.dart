@@ -24,7 +24,7 @@ class MiniMusicVisualizerWidget extends StatelessWidget {
             return (isPlaying && state.current!.id == id)
                 ? MiniMusicVisualizer(
                   animate: true,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Colors.white,
                   width: 8.w,
                   radius: 45.r,
                   height: 30.h,

@@ -73,14 +73,25 @@ class PlayAudio extends AudioPlayerEvent {
   final AudioFile audio;
   final List<AudioFile> audios;
   final bool? runAutomatically;
+  final PlaySource source;
+  final String? playlistName;
+
   const PlayAudio({
     required this.audio,
     this.runAutomatically = true,
     required this.audios,
+    this.source = PlaySource.audioList,
+    this.playlistName,
   });
 
   @override
-  List<Object?> get props => [audio, audios, runAutomatically];
+  List<Object?> get props => [
+    audio,
+    audios,
+    runAutomatically,
+    source,
+    playlistName,
+  ];
 }
 
 class SetPlaybackSpeed extends AudioPlayerEvent {
@@ -132,7 +143,7 @@ class TogglePlaybackMode extends AudioPlayerEvent {
 
 class SetEqualizerBand extends AudioPlayerEvent {
   final int bandIndex;
-  final double level; // مستوى الـ gain بالديسبل
+  final double level; // Gain level in decibels.
 
   const SetEqualizerBand({required this.bandIndex, required this.level});
 
@@ -149,7 +160,7 @@ class _InternalAudioChanged extends AudioPlayerEvent {
   List<Object?> get props => [audio];
 }
 
-/// يحذف أغنية من قائمة الانتظار الحالية.
+/// Removes an audio from the current queue.
 class RemoveFromQueue extends AudioPlayerEvent {
   final AudioFile audio;
   const RemoveFromQueue(this.audio);

@@ -11,7 +11,6 @@ import 'package:mero_audio_player/features/audio_player/domain/entities/recently
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/audio_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/current_audio_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/sort_order_playback_widget.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 
 class SmartPlaylistDetailPage extends StatefulWidget {
@@ -20,7 +19,8 @@ class SmartPlaylistDetailPage extends StatefulWidget {
   const SmartPlaylistDetailPage({required this.smartPlaylist, super.key});
 
   @override
-  State<SmartPlaylistDetailPage> createState() => _SmartPlaylistDetailPageState();
+  State<SmartPlaylistDetailPage> createState() =>
+      _SmartPlaylistDetailPageState();
 }
 
 class _SmartPlaylistDetailPageState extends State<SmartPlaylistDetailPage> {
@@ -50,8 +50,6 @@ class _SmartPlaylistDetailPageState extends State<SmartPlaylistDetailPage> {
                     itemCount: audios.length,
                     itemBuilder: (context, index) {
                       final audio = audios[index];
-                      playSource = PlaySource.smart;
-                      currentPlayListName = widget.smartPlaylist.name;
                       return AudioWidget(
                         audio: audio,
                         playSourceL: PlaySource.smart,
@@ -64,10 +62,7 @@ class _SmartPlaylistDetailPageState extends State<SmartPlaylistDetailPage> {
               ],
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: CurrentAudioWidget(),
-          ),
+          Align(alignment: Alignment.bottomCenter, child: CurrentAudioWidget()),
         ],
       ),
     );

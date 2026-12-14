@@ -11,7 +11,6 @@ import 'package:mero_audio_player/features/music_library/domain/repositories/aud
 import 'package:mero_audio_player/features/playlist/domain/repositories/playlists_repository.dart';
 import 'package:mero_audio_player/features/playlist/domain/usecases/build_smart_playlists.dart';
 import 'package:mero_audio_player/core/services/audio_handler.dart';
-import 'package:mero_audio_player/core/di/injection.dart';
 import '../../../../music_library/domain/entities/audio_file/audio_file.dart';
 part 'audio_player_event.dart';
 part 'audio_player_state.dart';
@@ -20,11 +19,14 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   final AudioPlayerHandler playerHandler;
   final AudioRepository audioRepository;
   final PlaylistRepository playlistRepository;
-  static const _boxName = 'recentlyPlayedBox';
+  static const _boxName = HiveBoxes.recentlyPlayed;
   late Box _box;
   late Box _playCountsBox;
   List<AudioFile> currentPlaylist;
   int? currentIndex;
+  PlaybackMode _playbackMode = PlaybackMode.repeatAll;
+  PlaySource _playSource = PlaySource.audioList;
+  String _playlistName = '';
   // Equalizer state
   AudioPlayerBloc({
     required this.playerHandler,
@@ -71,6 +73,8 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
         await playerHandler.playAudio(event.audio);
       }
 
+      _playSource = event.source;
+      _playlistName = event.playlistName ?? '';
       emit(_mapToState(current: event.audio));
     });
 
@@ -163,6 +167,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     });
 
     on<TogglePlaybackMode>((event, emit) async {
+      _playbackMode = event.playbackMode;
       switch (event.playbackMode) {
         case PlaybackMode.repeatAll:
           await playerHandler.player.setShuffleModeEnabled(false);
@@ -189,29 +194,41 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
     final player = playerHandler.player;
     final speed = player.speed;
 
+    if (current == null) {
+      return AudioPlayerPaused(
+        current: null,
+        playSource: _playSource,
+        playbackMode: _playbackMode,
+        playlistName: _playlistName,
+        speed: speed,
+      );
+    }
+
     final RecentlyPlayedAudio recentlyPlayedAudio = RecentlyPlayedAudio(
-      id: current!.id.toString(),
-      playListName: currentPlayListName,
+      id: current.id.toString(),
+      playListName: _playlistName,
       album: current.album ?? '',
       artist: current.artist ?? '',
-      source: playSource!,
+      source: _playSource,
     );
     try {
-      _box.put('lastPlayed', recentlyPlayedAudio.toMap());
+      _box.put(HiveBoxes.lastPlayed, recentlyPlayedAudio.toMap());
     } catch (e) {
       debugPrint('Failed to save last played audio: $e');
     }
     return player.playing
         ? AudioPlayerPlaying(
-          playSource: playSource!,
+          playSource: _playSource,
           current: current,
-          playbackMode: playbackMode!,
+          playbackMode: _playbackMode,
+          playlistName: _playlistName,
           speed: speed,
         )
         : AudioPlayerPaused(
           current: current,
-          playSource: playSource!,
-          playbackMode: playbackMode!,
+          playSource: _playSource,
+          playbackMode: _playbackMode,
+          playlistName: _playlistName,
           speed: speed,
         );
   }

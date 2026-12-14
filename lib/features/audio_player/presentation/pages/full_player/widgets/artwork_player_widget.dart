@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lottie/lottie.dart';
+import 'package:mero_audio_player/core/background/background_cubit.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/audio_art_work_widget.dart';
 
 class ArtworkPlayerWidget extends StatelessWidget {
@@ -18,6 +19,7 @@ class ArtworkPlayerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lottiePath = context.watch<BackgroundCubit>().state.lottiePath;
     return StreamBuilder<bool>(
       stream: player.playingStream,
       initialData: player.playing,
@@ -37,7 +39,7 @@ class ArtworkPlayerWidget extends StatelessWidget {
                 //   borderRadius: 0.9.sw,
                 // ),
                 Lottie.asset(
-                  globalLottiePath,
+                  lottiePath,
                   animate: isPlaying,
                   height: 1.sw,
                   width: 1.sw,

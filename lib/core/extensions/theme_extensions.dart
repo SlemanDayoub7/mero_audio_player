@@ -5,23 +5,14 @@ extension ColorSchemeX on BuildContext {
   ColorScheme get colors => Theme.of(this).colorScheme;
   TextTheme get textStyles => Theme.of(this).textTheme;
 
-  /// لون الجسم/النص المتكيّف مع الوضع الحالي (أبيض في الداكن، أسود في الفاتح).
-  Color get onSurface =>
-      Theme.of(this).brightness == Brightness.light
-          ? const Color(0xFF1A1A1A)
-          : Colors.white;
+  /// Primary text color in the dark-only theme.
+  Color get onSurface => Colors.white;
 
-  /// نسخة مخفتة من [onSurface] للمقاطع الثانوية.
-  Color get onSurfaceMuted =>
-      Theme.of(this).brightness == Brightness.light
-          ? Colors.black54
-          : Colors.white70;
+  /// Muted variant of [onSurface] for secondary text.
+  Color get onSurfaceMuted => Colors.white70;
 
-  /// لون سطحي علوي متكيّف (استخدم هذه بدل `Colors.grey` أو `Colors.black`).
-  Color get surfaceTone =>
-      Theme.of(this).brightness == Brightness.light
-          ? Colors.black.withOpacity(0.04)
-          : Colors.white.withOpacity(0.06);
+  /// Elevated surface tone.
+  Color get surfaceTone => Colors.white.withOpacity(0.06);
 }
 
 extension PaddingExtension on BuildContext {

@@ -11,7 +11,6 @@ import 'package:mero_audio_player/core/widgets/app_error_text.dart';
 import 'package:mero_audio_player/core/widgets/app_no_data_text.dart';
 import 'package:mero_audio_player/core/widgets/app_refresh_indicator.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/artist_list/artist_list_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/change_background/change_background_page.dart';
 import 'package:mero_audio_player/features/music_library/presentation/pages/artists/artist_detail_page.dart';
 import 'package:mero_audio_player/features/music_library/presentation/pages/artists/widgets/artist_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/search_field.dart';
@@ -158,7 +157,7 @@ class _ArtistListPageState extends State<ArtistListPage> {
                                 return SliverStickyHeader(
                                   header: Container(
                                     height: 50.h,
-                                    color: globalBackgroundColor?.withOpacity(
+                                    color: context.colors.surface.withOpacity(
                                       0.3,
                                     ),
                                     padding: EdgeInsets.symmetric(

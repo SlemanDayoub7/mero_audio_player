@@ -73,7 +73,7 @@ class TextStyles {
     fontWeight: FontWeight.w400,
   );
 
-  // TextTheme جاهزة إذا حابب تستخدمها مع ThemeData
+  // Prebuilt TextTheme for ThemeData.
   static final TextTheme textTheme = TextTheme(
     displayLarge: displayLarge,
     displayMedium: displayMedium,
