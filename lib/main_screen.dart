@@ -16,13 +16,13 @@ import 'package:mero_audio_player/features/music_library/presentation/pages/audi
 import 'package:mero_audio_player/features/playlist/presentation/pages/playlist_page.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/current_audio_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/bloc/audio_player/audio_player_bloc.dart';
-import 'package:mero_audio_player/features/settings/presentation/pages/info/privacy_policy_page.dart';
 import 'package:mero_audio_player/features/lyrics/presentation/bloc/lyrics_bloc.dart';
 import 'package:mero_audio_player/features/lyrics/presentation/bloc/lyrics_event.dart';
 import 'package:mero_audio_player/features/lyrics/presentation/pages/lyrics_page.dart';
 import 'package:mero_audio_player/features/lyrics/presentation/widgets/lyrics_fab_button.dart';
-import 'package:mero_audio_player/gen/fonts.gen.dart';
+import 'package:mero_audio_player/features/settings/presentation/pages/info/privacy_policy_page.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
+import 'core/services/update_service.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -35,12 +35,21 @@ class _MainScreenState extends State<MainScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   int _selectedIndex = 0;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final String googleDriveFileId = '1FEjXRUOc9DvkbxYl5Vpn-PpqJcV4jbVz';
 
   final List<Widget> _pages = [
     AudiosPage(),
     PlaylistPage(),
     ArtistListPage(),
     AlbumsListPage(),
+  ];
+
+  final List<({IconData icon, String label})> _tabs = [
+    (icon: Icons.library_music_outlined, label: ''),
+    (icon: Icons.queue_music_outlined, label: ''),
+    (icon: Icons.person_outline, label: ''),
+    (icon: Icons.album_outlined, label: ''),
   ];
 
   @override
@@ -54,6 +63,12 @@ class _MainScreenState extends State<MainScreen>
         });
       }
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UpdateService(
+        context: context,
+        googleDriveFileId: googleDriveFileId,
+      ).checkForUpdate();
+    });
   }
 
   @override
@@ -62,175 +77,289 @@ class _MainScreenState extends State<MainScreen>
     super.dispose();
   }
 
-  /// Show lyrics for the currently playing song
+  String _tabLabel(int index) {
+    switch (index) {
+      case 0:
+        return LocaleKeys.audio.tr();
+      case 1:
+        return LocaleKeys.playlists.tr();
+      case 2:
+        return LocaleKeys.artists.tr();
+      default:
+        return LocaleKeys.albums.tr();
+    }
+  }
+
+  /// Opens the lyrics page for the song that is currently playing.
   void _showLyrics() {
-    final audioPlayerBloc = context.read<AudioPlayerBloc>();
-    final currentSong = audioPlayerBloc.state.current;
+    final currentSong = context.read<AudioPlayerBloc>().state.current;
 
     if (currentSong == null) {
-      // Show snackbar if no song is playing
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('No song is currently playing'),
-          duration: Duration(seconds: 2),
+          content: Text(LocaleKeys.noSongPlaying.tr()),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
     }
 
-    // Fetch lyrics for the current song
+    final duration = Duration(milliseconds: currentSong.duration ?? 0);
+
     context.read<LyricsBloc>().add(
       FetchLyricsEvent(
         title: currentSong.title,
         artist: currentSong.artistOrUnknown,
-        duration: Duration(milliseconds: currentSong.duration ?? 0),
+        duration: duration,
       ),
     );
 
-    // Navigate to lyrics page
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => LyricsPage(
-          songTitle: currentSong.title,
-          songArtist: currentSong.artistOrUnknown,
-          songDuration: Duration(milliseconds: currentSong.duration ?? 0),
-        ),
+        builder:
+            (context) => LyricsPage(
+              songTitle: currentSong.title,
+              songArtist: currentSong.artistOrUnknown,
+              songDuration: duration,
+            ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        image:
-            globalBackgroundImagePath != null
-                ? DecorationImage(
-                  image:
-                      (globalBackgroundImagePath ?? '').contains('assets')
-                          ? AssetImage(globalBackgroundImagePath ?? '')
-                          : FileImage(File(globalBackgroundImagePath!)),
-                  fit: BoxFit.cover,
-                )
-                : null,
-        gradient: gradientFromColor(globalBackgroundColor ?? Colors.black),
-      ),
-      child: Scaffold(
-        drawer: AppDrawer(
-          onChangeBackground:
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ChangeBackgroundPage()),
-              ),
-          onPrivacyPolicy:
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => PrivacyPolicyPage()),
-              ),
-          onAboutUs:
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => AboutUsPage()),
-              ),
+    final onSurface = context.onSurface;
+    final scheme = context.colors;
+    return SafeArea(
+      top: false,
+      bottom: true,
+      child: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          image:
+              globalBackgroundImagePath != null
+                  ? DecorationImage(
+                    image:
+                        (globalBackgroundImagePath ?? '').contains('assets')
+                            ? AssetImage(globalBackgroundImagePath ?? '')
+                            : FileImage(File(globalBackgroundImagePath!)),
+                    fit: BoxFit.cover,
+                  )
+                  : null,
+          gradient: gradientFromColor(globalBackgroundColor ?? Colors.black),
         ),
-        extendBodyBehindAppBar: true,
-        resizeToAvoidBottomInset: false,
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+        child: Scaffold(
+          key: _scaffoldKey,
+          drawer: AppDrawer(
+            onChangeBackground:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ChangeBackgroundPage(),
+                  ),
+                ),
+            onPrivacyPolicy:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => PrivacyPolicyPage()),
+                ),
+            onAboutUs:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => AboutUsPage()),
+                ),
+          ),
+          extendBodyBehindAppBar: true,
+          resizeToAvoidBottomInset: false,
           backgroundColor: Colors.transparent,
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          scrolledUnderElevation: 0,
-          toolbarHeight: 0,
-          bottom: PreferredSize(
-            preferredSize: Size.fromHeight(85.h),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 25.h,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      context.emptySizedWidthMedium,
-                      Text(
-                        AppConstants.appTitle,
-                        style: TextStyles.displayMedium.copyWith(
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            shadowColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            toolbarHeight: 0,
+            bottom: PreferredSize(
+              preferredSize: Size.fromHeight(96.h),
+              child: Column(
+                children: [
+                  // ===== الشريط العلوي (Header) =====
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Row(
+                      children: [
+                        // قائمة جانبية أنيقة
+                        _HeaderIconButton(
+                          icon: Icons.menu_rounded,
+                          onTap: () =>
+                              _scaffoldKey.currentState?.openDrawer(),
+                        ),
+                        const Spacer(),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              AppConstants.appTitle,
+                              style: TextStyles.titleLarge.copyWith(
+                                color: onSurface,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              LocaleKeys.audio.tr(),
+                              style: TextStyles.labelSmall.copyWith(
+                                color: context.onSurfaceMuted,
+                                letterSpacing: 4,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        // زر الإعدادات
+                        _HeaderIconButton(
+                          icon: Icons.tune_rounded,
+                          onTap: () =>
+                              _scaffoldKey.currentState?.openDrawer(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+
+                  // ===== تبويبات عصرية (Segmented chips) =====
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Container(
+                      height: 44.h,
+                      padding: EdgeInsets.all(4.r),
+                      decoration: BoxDecoration(
+                        color: context.surfaceTone,
+                        borderRadius: BorderRadius.circular(22.r),
+                      ),
+                      child: TabBar(
+                        controller: _tabController,
+                        dividerColor: Colors.transparent,
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        // مؤشر متحرك داخل كل تبويب
+                        indicator: BoxDecoration(
+                          color: scheme.primary.withOpacity(
+                            Theme.of(context).brightness == Brightness.light
+                                ? 0.90
+                                : 0.28,
+                          ),
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                        indicatorWeight: 0,
+                        labelColor: Colors.white,
+                        unselectedLabelColor: context.onSurfaceMuted,
+                        labelStyle: TextStyles.labelLarge.copyWith(
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),
-                      ),
-                      Spacer(),
-                      Builder(
-                        builder: (context) {
-                          return InkWell(
-                            onTap: () {
-                              Scaffold.of(context).openDrawer();
-                            },
-                            child: Icon(
-                              color: Colors.white,
-                              Icons.settings,
-                              size: 25.sp,
+                        unselectedLabelStyle: TextStyles.labelLarge.copyWith(
+                          color: context.onSurfaceMuted,
+                        ),
+                        tabs: List.generate(
+                          _tabs.length,
+                          (i) => Tab(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  _tabs[i].icon,
+                                  size: 15.sp,
+                                  color:
+                                      _selectedIndex == i
+                                          ? Colors.white
+                                          : context.onSurfaceMuted,
+                                ),
+                                SizedBox(width: 4.w),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(_tabLabel(i)),
+                                  ),
+                                ),
+                              ],
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
-                      context.emptySizedWidthMedium,
-                    ],
+                    ),
                   ),
-                ),
-                TabBar(
-                  isScrollable: true,
-                  controller: _tabController,
-                  indicatorPadding: EdgeInsets.zero,
-                  padding: EdgeInsets.only(
-                    left: 15.w,
-                    right: 15.w,
-                    bottom: 5.h,
-                  ),
-                  indicatorColor: Colors.white,
-                  labelColor: Colors.white,
-                  dividerColor: Colors.transparent,
-                  indicatorWeight: 1.sp,
-                  unselectedLabelColor: Colors.white70,
-                  tabAlignment: TabAlignment.start,
-                  labelPadding: EdgeInsetsDirectional.only(end: 35.w),
-                  labelStyle: TextStyles.titleLarge.copyWith(
-                    fontFamily: FontFamily.changa,
-                  ),
-                  unselectedLabelStyle: TextStyles.titleMedium.copyWith(
-                    fontFamily: FontFamily.changa,
-                  ),
-                  tabs: [
-                    Tab(text: LocaleKeys.audio.tr()),
-                    Tab(text: LocaleKeys.playlists.tr()),
-                    Tab(text: LocaleKeys.artists.tr()),
-                    Tab(text: LocaleKeys.albums.tr()),
-                  ],
-                ),
-              ],
+                  SizedBox(height: 10.h),
+                ],
+              ),
             ),
           ),
+          body: Stack(
+            children: [
+              AppGradientBackground(),
+              Padding(
+                padding: EdgeInsets.only(top: 112.h, bottom: 94.h),
+                child: GestureDetector(
+                  onHorizontalDragEnd: (details) {
+                    if (details.primaryVelocity! > 0) {
+                      if (_selectedIndex > 0) {
+                        setState(() => _selectedIndex--);
+                        _tabController.animateTo(
+                          _selectedIndex,
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeOut,
+                        );
+                      }
+                    } else if (details.primaryVelocity! < 0) {
+                      if (_selectedIndex < _pages.length - 1) {
+                        setState(() => _selectedIndex++);
+                        _tabController.animateTo(
+                          _selectedIndex,
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeOut,
+                        );
+                      }
+                    }
+                  },
+                  child: IndexedStack(index: _selectedIndex, children: _pages),
+                ),
+              ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: CurrentAudioWidget(),
+              ),
+            ],
+          ),
+          // Lyrics FAB Button
+          floatingActionButton: LyricsFABButton(
+            onPressed: _showLyrics,
+            isLoading: false,
+          ),
+          floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
         ),
-        body: Stack(
-          children: [
-            AppGradientBackground(),
-            //   AppBackgroundImage(),
-            Padding(
-              padding: EdgeInsets.only(top: 122.h, bottom: 94.h),
-              child: IndexedStack(index: _selectedIndex, children: _pages),
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: CurrentAudioWidget(),
-            ),
-          ],
+      ),
+    );
+  }
+}
+
+class _HeaderIconButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _HeaderIconButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.r),
+      child: Container(
+        width: 40.w,
+        height: 40.w,
+        decoration: BoxDecoration(
+          color: context.surfaceTone,
+          borderRadius: BorderRadius.circular(12.r),
         ),
-        // Lyrics FAB Button
-        floatingActionButton: LyricsFABButton(
-          onPressed: _showLyrics,
-          isLoading: false,
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
+        child: Icon(icon, size: 22.sp, color: context.onSurface),
       ),
     );
   }

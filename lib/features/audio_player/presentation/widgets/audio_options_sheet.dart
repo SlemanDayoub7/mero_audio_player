@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:media_store_plus/media_store_plus.dart';
+import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_dialog.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
@@ -33,7 +34,10 @@ void showAudioOptionsBottomSheet(
 }) {
   showModalBottomSheet(
     context: context,
-    backgroundColor: globalBackgroundColor,
+    backgroundColor:
+        Theme.of(context).brightness == Brightness.light
+            ? (globalBackgroundColor ?? Colors.black).withOpacity(0.06)
+            : globalBackgroundColor,
     isScrollControlled: true,
     constraints: BoxConstraints(maxHeight: 300.h),
     shape: RoundedRectangleBorder(
@@ -71,7 +75,9 @@ class AudioOptionsSheet extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.vertical(top: Radius.circular(15.r)),
         gradient: gradientFromColor(
-          globalBackgroundColor ?? Colors.black,
+          Theme.of(context).brightness == Brightness.light
+              ? (globalBackgroundColor ?? Colors.black).withOpacity(0.06)
+              : (globalBackgroundColor ?? Colors.black),
         ), // assuming gradient getter
       ),
       padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
@@ -160,56 +166,56 @@ class AudioOptionsSheet extends StatelessWidget {
             text: LocaleKeys.setRingtone.tr(),
             icon: Assets.icons.ringtone,
             onTap: () async {
-              if (!(await RingtoneSet.isWriteSettingsGranted)) {
-                permissionCompleter = Completer<bool>();
-                await SystemSettings.openWriteSettings();
-                // Now wait for user to return and permission to be rechecked
-                return permissionCompleter!.future.then((granted) async {
-                  if (!granted) return;
+              // if (!(await RingtoneSet.isWriteSettingsGranted)) {
+              //   permissionCompleter = Completer<bool>();
+              //   await SystemSettings.openWriteSettings();
+              //   // Now wait for user to return and permission to be rechecked
+              //   return permissionCompleter!.future.then((granted) async {
+              //     if (!granted) return;
 
-                  bool? result = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder:
-                          (context) => BlocProvider<SetRingToneBloc>(
-                            create: (context) => SetRingToneBloc(),
-                            child: SetRingtonePage(audioFile: audio),
-                          ),
-                    ),
-                  );
-                  if (result == true) {
-                    context.read<AlbumListBloc>().add(FetchAlbumList());
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(LocaleKeys.ringtoneSet.tr())),
-                    );
-                  }
+              //     bool? result = await Navigator.push(
+              //       context,
+              //       MaterialPageRoute(
+              //         builder:
+              //             (context) => BlocProvider<SetRingToneBloc>(
+              //               create: (context) => SetRingToneBloc(),
+              //               child: SetRingtonePage(audioFile: audio),
+              //             ),
+              //       ),
+              //     );
+              //     if (result == true) {
+              //       context.read<AlbumListBloc>().add(FetchAlbumList());
+              //       ScaffoldMessenger.of(context).showSnackBar(
+              //         SnackBar(content: Text(LocaleKeys.ringtoneSet.tr())),
+              //       );
+              //     }
 
-                  Navigator.pop(context);
-                });
-              } else {
-                // Permission already granted, proceed immediately
-                bool? result = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder:
-                        (context) => BlocProvider<SetRingToneBloc>(
-                          create: (context) => SetRingToneBloc(),
-                          child: SetRingtonePage(audioFile: audio),
-                        ),
-                  ),
-                );
-                if (result == true) {
-                  // context.read<PlaylistBloc>().add(LoadPlaylists());
-                  // context.read<ArtistListBloc>().add(FetchArtistList());
-                  // context.read<AudioListBloc>().add(FetchAudioList());
-                  // context.read<AlbumListBloc>().add(FetchAlbumList());
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(LocaleKeys.ringtoneSet.tr())),
-                  );
-                }
+              //     Navigator.pop(context);
+              //   });
+              // } else {
+              //   // Permission already granted, proceed immediately
+              //   bool? result = await Navigator.push(
+              //     context,
+              //     MaterialPageRoute(
+              //       builder:
+              //           (context) => BlocProvider<SetRingToneBloc>(
+              //             create: (context) => SetRingToneBloc(),
+              //             child: SetRingtonePage(audioFile: audio),
+              //           ),
+              //     ),
+              //   );
+              //   if (result == true) {
+              //     // context.read<PlaylistBloc>().add(LoadPlaylists());
+              //     // context.read<ArtistListBloc>().add(FetchArtistList());
+              //     // context.read<AudioListBloc>().add(FetchAudioList());
+              //     // context.read<AlbumListBloc>().add(FetchAlbumList());
+              //     ScaffoldMessenger.of(context).showSnackBar(
+              //       SnackBar(content: Text(LocaleKeys.ringtoneSet.tr())),
+              //     );
+              //   }
 
-                Navigator.pop(context);
-              }
+              //   Navigator.pop(context);
+              // }
             },
           ),
 
@@ -255,10 +261,10 @@ class AudioOptionsSheet extends StatelessWidget {
         spacing: 7.w,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          icon.svg(width: 30.w, height: 30.w, color: Colors.white),
+          icon.svg(width: 30.w, height: 30.w, color: context.onSurface),
           Text(
             text,
-            style: TextStyles.headlineMedium.copyWith(color: Colors.white),
+            style: TextStyles.headlineMedium.copyWith(color: context.onSurface),
             textAlign: TextAlign.center,
           ),
         ],
