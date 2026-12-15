@@ -8,6 +8,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Release signing is configured outside the repository.
+// Default: ~/keys/mero_audio_player/key.properties
+// Override: MERO_SIGNING_PROPERTIES=/absolute/path/to/key.properties
+val signingPropertiesFile = System.getenv("MERO_SIGNING_PROPERTIES")?.let { file(it) }
+    ?: file("${System.getProperty("user.home")}/keys/mero_audio_player/key.properties")
+val keystoreProperties = Properties()
+val hasReleaseKeystore = signingPropertiesFile.exists()
+if (hasReleaseKeystore) {
+    FileInputStream(signingPropertiesFile).use { keystoreProperties.load(it) }
+}
+
 android {
     namespace = "com.sleman.mero_audio_player"
     compileSdk = flutter.compileSdkVersion
@@ -36,23 +47,12 @@ android {
         versionName = flutter.versionName
     }
 
-    // Release signing. The keystore and its passwords live outside git
-    // (android/key.properties + android/app/my-release-key.jks). Without that
-    // file the release build falls back to the debug key so `flutter run
-    // --release` still works; publishing builds must have it.
-    val keystoreProperties = Properties()
-    val keystorePropertiesFile = rootProject.file("key.properties")
-    val hasReleaseKeystore = keystorePropertiesFile.exists()
-    if (hasReleaseKeystore) {
-        FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
-    }
-
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
+                storeFile = file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
@@ -68,12 +68,23 @@ android {
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                null
             }
         }
         getByName("debug") {
             isMinifyEnabled = false
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val releaseRequested = allTasks.any { it.name.contains("Release", ignoreCase = true) }
+    if (releaseRequested && !hasReleaseKeystore) {
+        throw GradleException(
+            "Release signing is not configured. Create " +
+                "${System.getProperty("user.home")}/keys/mero_audio_player/key.properties " +
+                "or set MERO_SIGNING_PROPERTIES."
+        )
     }
 }
 
