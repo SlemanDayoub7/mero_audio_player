@@ -10,7 +10,6 @@ import 'package:mero_audio_player/features/music_library/presentation/bloc/album
 import 'package:mero_audio_player/features/music_library/presentation/bloc/artist_list/artist_list_bloc.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
-import 'package:mero_audio_player/gen/fonts.gen.dart';
 import 'package:mero_audio_player/main_screen.dart';
 
 class Languages extends Equatable {
@@ -510,10 +509,7 @@ class CompactLanguageDropdown extends StatelessWidget {
                   value: language,
                   child: Text(
                     language.displayName,
-                    style: TextStyles.titleLarge.copyWith(
-                      color: Colors.white,
-                      fontFamily: FontFamily.changa,
-                    ),
+                    style: TextStyles.titleLarge.copyWith(color: Colors.white),
                   ),
                 );
               }).toList(),

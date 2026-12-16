@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mero_audio_player/core/constants/app_constants.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/app_background_image.dart';
+import 'package:mero_audio_player/core/themes/app_system_ui.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_drawer.dart';
 import 'package:mero_audio_player/features/settings/presentation/pages/info/about_us_page.dart';
@@ -112,6 +113,7 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   Widget build(BuildContext context) {
+    final insets = MediaQuery.paddingOf(context);
     return Scaffold(
       key: _scaffoldKey,
       drawer: AppDrawer(
@@ -124,9 +126,11 @@ class _MainScreenState extends State<MainScreen>
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         shadowColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        systemOverlayStyle: AppSystemUi.overlayStyle,
         toolbarHeight: 0,
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(85.h),
@@ -184,7 +188,10 @@ class _MainScreenState extends State<MainScreen>
         children: [
           const Positioned.fill(child: AppBackgroundImage()),
           Padding(
-            padding: EdgeInsets.only(top: 122.h, bottom: 94.h),
+            padding: EdgeInsets.only(
+              top: insets.top + 98.h,
+              bottom: insets.bottom + 94.h,
+            ),
             child: GestureDetector(
               onHorizontalDragEnd: (details) {
                 final velocity = details.primaryVelocity;
@@ -207,7 +214,7 @@ class _MainScreenState extends State<MainScreen>
           ),
           const Align(
             alignment: Alignment.bottomCenter,
-            child: CurrentAudioWidget(),
+            child: SafeArea(top: false, child: CurrentAudioWidget()),
           ),
         ],
       ),

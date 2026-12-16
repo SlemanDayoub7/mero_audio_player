@@ -9,6 +9,7 @@ import 'package:media_store_plus/media_store_plus.dart';
 import 'package:mero_audio_player/core/constants/app_constants.dart';
 import 'package:mero_audio_player/core/constants/hive_boxes.dart';
 import 'package:mero_audio_player/core/di/injection.dart';
+import 'package:mero_audio_player/core/themes/app_system_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class AppBootstrapResult {
@@ -37,9 +38,8 @@ class AppBootstrap {
     await permissions.request();
     MediaStore.appFolder = AppConstants.appFolder;
 
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
-    );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setSystemUIOverlayStyle(AppSystemUi.darkIconsOverlayStyle);
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitDown,
       DeviceOrientation.portraitUp,

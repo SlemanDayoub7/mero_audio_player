@@ -8,7 +8,7 @@ import 'package:mero_audio_player/core/widgets/app_circular_progress_indicator.d
 import 'package:mero_audio_player/core/widgets/app_dialog.dart';
 import 'package:mero_audio_player/core/widgets/app_error_text.dart';
 import 'package:mero_audio_player/core/widgets/app_gradient_background.dart';
-import 'package:mero_audio_player/core/widgets/generic_app_bar.dart';
+import 'package:mero_audio_player/core/widgets/app_page_app_bar.dart';
 import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/control_icon_widget.dart';
 import 'package:mero_audio_player/features/audio_player/presentation/widgets/search_field.dart';
@@ -32,7 +32,7 @@ class _CreatePlaylistPageState extends State<CreatePlaylistPage> {
   @override
   Widget build(BuildContext context) {
     return GenericScaffold(
-      appBar: GenericAppBar(
+      appBar: AppPageAppBar(
         title: LocaleKeys.selectAudios.tr(),
         actions: [
           ControlIconWidget(
@@ -54,106 +54,100 @@ class _CreatePlaylistPageState extends State<CreatePlaylistPage> {
           context.emptySizedWidthLow,
         ],
       ),
-      body: Stack(
+      background: const AppGradientBackground(),
+      body: Column(
         children: [
-          AppGradientBackground(),
-          Column(
-            children: [
-              SizedBox(height: 90.h),
-              SearchField(
-                controller: controller,
-                hintText: LocaleKeys.searchAudioFile.tr(),
-                onChanged: (query) {
-                  context.read<AudioListBloc>().add(SearchAudio(query));
-                },
-              ),
-              SortOrderPlaybackWidget(),
-              Expanded(
-                child: BlocBuilder<AudioListBloc, AudioListState>(
-                  builder: (context, state) {
-                    if (state is AudioListLoading) {
-                      return AppCircularProgressIndicator();
-                    } else if (state is AudioListLoaded) {
-                      final audios = state.audios;
-                      return Column(
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              selectedAudios.length == audios.length
-                                  ? selectedAudios.clear()
-                                  : selectedAudios.addAll(audios);
-                              setState(() {});
-                            },
-                            child: Center(
-                              child: Text(
-                                selectedAudios.length == audios.length
-                                    ? LocaleKeys.deselect_all.tr()
-                                    : LocaleKeys.selectAll.tr(),
+          SizedBox(height: 12.h),
+          SearchField(
+            controller: controller,
+            hintText: LocaleKeys.searchAudioFile.tr(),
+            onChanged: (query) {
+              context.read<AudioListBloc>().add(SearchAudio(query));
+            },
+          ),
+          SortOrderPlaybackWidget(),
+          Expanded(
+            child: BlocBuilder<AudioListBloc, AudioListState>(
+              builder: (context, state) {
+                if (state is AudioListLoading) {
+                  return AppCircularProgressIndicator();
+                } else if (state is AudioListLoaded) {
+                  final audios = state.audios;
+                  return Column(
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          selectedAudios.length == audios.length
+                              ? selectedAudios.clear()
+                              : selectedAudios.addAll(audios);
+                          setState(() {});
+                        },
+                        child: Center(
+                          child: Text(
+                            selectedAudios.length == audios.length
+                                ? LocaleKeys.deselect_all.tr()
+                                : LocaleKeys.selectAll.tr(),
+                            style: TextStyles.titleLarge.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: EdgeInsets.only(),
+                          shrinkWrap: true,
+                          itemCount: audios.length,
+                          itemBuilder: (context, index) {
+                            final audio = audios[index];
+                            final isSelected = selectedAudios.contains(audio);
+                            return ListTile(
+                              title: Text(
+                                audio.title,
                                 style: TextStyles.titleLarge.copyWith(
                                   color: Colors.white,
                                 ),
+                                maxLines: 1,
                               ),
-                            ),
-                          ),
-                          Expanded(
-                            child: ListView.builder(
-                              padding: EdgeInsets.only(),
-                              shrinkWrap: true,
-                              itemCount: audios.length,
-                              itemBuilder: (context, index) {
-                                final audio = audios[index];
-                                final isSelected = selectedAudios.contains(
-                                  audio,
-                                );
-                                return ListTile(
-                                  title: Text(
-                                    audio.title,
-                                    style: TextStyles.titleLarge.copyWith(
-                                      color: Colors.white,
-                                    ),
-                                    maxLines: 1,
-                                  ),
-                                  subtitle: Text(
-                                    audio.artistOrUnknown,
-                                    style: TextStyles.titleMedium.copyWith(
-                                      color: Colors.white,
-                                    ),
-                                    maxLines: 1,
-                                  ),
-                                  trailing:
-                                      isSelected
-                                          ? Icon(
-                                            Icons.check_box,
-                                            color: Colors.white,
-                                          )
-                                          : Icon(
-                                            Icons.check_box_outline_blank,
-                                            color: Colors.white,
-                                          ),
-                                  onTap: () {
-                                    setState(() {
-                                      if (isSelected) {
-                                        selectedAudios.remove(audio);
-                                      } else {
-                                        selectedAudios.add(audio);
-                                      }
-                                    });
-                                  },
-                                );
+                              subtitle: Text(
+                                audio.artistOrUnknown,
+                                style: TextStyles.titleMedium.copyWith(
+                                  color: Colors.white,
+                                ),
+                                maxLines: 1,
+                              ),
+                              trailing:
+                                  isSelected
+                                      ? Icon(
+                                        Icons.check_box,
+                                        color: Colors.white,
+                                      )
+                                      : Icon(
+                                        Icons.check_box_outline_blank,
+                                        color: Colors.white,
+                                      ),
+                              onTap: () {
+                                setState(() {
+                                  if (isSelected) {
+                                    selectedAudios.remove(audio);
+                                  } else {
+                                    selectedAudios.add(audio);
+                                  }
+                                });
                               },
-                            ),
-                          ),
-                        ],
-                      );
-                    } else if (state is AudioListError) {
-                      return AppErrorText(errorMessage: state.message);
-                    } else {
-                      return SizedBox.shrink();
-                    }
-                  },
-                ),
-              ),
-            ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                } else if (state is AudioListError) {
+                  return AppErrorText(errorMessage: state.message);
+                } else {
+                  return SizedBox.shrink();
+                }
+              },
+            ),
           ),
         ],
       ),

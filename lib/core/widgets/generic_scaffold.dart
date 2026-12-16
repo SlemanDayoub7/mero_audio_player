@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:mero_audio_player/core/themes/app_system_ui.dart';
+
 class GenericScaffold extends StatelessWidget {
   final PreferredSizeWidget? appBar;
   final Widget? body;
+  final Widget? background;
   final Widget? drawer;
   final Widget? floatingActionButton;
   final Widget? bottomNavigationBar;
@@ -24,11 +27,12 @@ class GenericScaffold extends StatelessWidget {
     super.key,
     this.appBar,
     this.body,
+    this.background,
     this.drawer,
     this.floatingActionButton,
     this.bottomNavigationBar,
     this.scaffoldKey,
-    this.extendBodyBehindAppBar = true,
+    this.extendBodyBehindAppBar = false,
     this.extendBody = false,
     this.resizeToAvoidBottomInset = true,
     this.backgroundColor = Colors.transparent,
@@ -56,24 +60,25 @@ class GenericScaffold extends StatelessWidget {
       body: body,
     );
 
-    final Widget result;
-    if (!safeArea) {
-      result = scaffold;
-    } else {
-      result = SafeArea(
+    Widget content = scaffold;
+    if (safeArea) {
+      content = SafeArea(
         top: safeAreaTop,
         bottom: safeAreaBottom,
         left: safeAreaLeft,
         right: safeAreaRight,
         maintainBottomViewPadding: maintainBottomViewPadding,
-        child: scaffold,
+        child: content,
       );
     }
 
-    if (systemOverlayStyle == null) return result;
+    if (background != null) {
+      content = Stack(fit: StackFit.expand, children: [background!, content]);
+    }
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: systemOverlayStyle!,
-      child: result,
+      value: systemOverlayStyle ?? AppSystemUi.overlayStyle,
+      child: content,
     );
   }
 }

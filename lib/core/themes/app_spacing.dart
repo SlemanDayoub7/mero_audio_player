@@ -15,10 +15,6 @@ class AppSpacing {
   static double get pageHorizontal => 16.w;
   static double get listHorizontal => 8.w;
 
-  /// Top spacer below a transparent app bar.
-  static double get infoContentTop => 90.h;
-  static double get backgroundPickerTop => 100.h;
-
   /// Detail pages (artist / album).
   static double get detailContentTop => 32.h;
   static double get detailContentBottom => 94.h;

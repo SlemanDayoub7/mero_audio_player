@@ -29,52 +29,63 @@ class AppDrawer extends StatelessWidget {
     return Drawer(
       child: Container(
         width: 0.8.sw,
-        decoration: BoxDecoration(color: background),
-        padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
-        child: Column(
-          spacing: 20.h,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 24.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        color: background,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+            child: Column(
+              spacing: 20.h,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(100.r),
-                  child: Assets.images.logo.image(width: 100.w, height: 100.w),
+                SizedBox(height: 24.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(100.r),
+                      child: Assets.images.logo.image(
+                        width: 100.w,
+                        height: 100.w,
+                      ),
+                    ),
+                    Text(
+                      AppConstants.appTitle,
+                      style: TextStyles.titleLarge.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  AppConstants.appTitle,
-                  style: TextStyles.titleLarge.copyWith(color: Colors.white),
+                SizedBox(height: 10.h),
+                const CompactLanguageDropdown(),
+                _DrawerItem(
+                  icon: Icons.format_paint,
+                  label: LocaleKeys.changeBackground.tr(),
+                  onTap: onChangeBackground,
+                ),
+                _DrawerItem(
+                  icon: Icons.privacy_tip,
+                  label: LocaleKeys.privacyPolicy.tr(),
+                  onTap: onPrivacyPolicy,
+                ),
+                _DrawerItem(
+                  icon: Icons.info,
+                  label: LocaleKeys.aboutUs.tr(),
+                  onTap: onAboutUs,
+                ),
+                const Spacer(),
+                Padding(
+                  padding: EdgeInsets.only(bottom: 20.h),
+                  child: Text(
+                    '© 2025 ${AppConstants.developerName}',
+                    style: TextStyles.displayMedium.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ],
             ),
-            SizedBox(height: 10.h),
-            const CompactLanguageDropdown(),
-            _DrawerItem(
-              icon: Icons.format_paint,
-              label: LocaleKeys.changeBackground.tr(),
-              onTap: onChangeBackground,
-            ),
-            _DrawerItem(
-              icon: Icons.privacy_tip,
-              label: LocaleKeys.privacyPolicy.tr(),
-              onTap: onPrivacyPolicy,
-            ),
-            _DrawerItem(
-              icon: Icons.info,
-              label: LocaleKeys.aboutUs.tr(),
-              onTap: onAboutUs,
-            ),
-            const Spacer(),
-            Padding(
-              padding: EdgeInsets.only(bottom: 20.h),
-              child: Text(
-                '© 2025 ${AppConstants.developerName}',
-                style: TextStyles.displayMedium.copyWith(color: Colors.white),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

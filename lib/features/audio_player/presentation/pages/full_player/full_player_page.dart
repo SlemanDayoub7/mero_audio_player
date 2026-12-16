@@ -65,12 +65,12 @@ class _FullPlayerPageState extends State<FullPlayerPage>
     final muted = context.onSurfaceMuted;
 
     return GenericScaffold(
+      background: const AppBackgroundImage(isForPlayer: true),
       body: SizedBox(
         height: 1.sh,
         width: 1.sw,
         child: Stack(
           children: [
-            AppBackgroundImage(isForPlayer: true),
             BlocBuilder<AudioPlayerBloc, AudioPlayerState>(
               builder: (context, state) {
                 final current = state.current;

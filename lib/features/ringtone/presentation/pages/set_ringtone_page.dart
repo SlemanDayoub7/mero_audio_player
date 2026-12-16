@@ -560,14 +560,14 @@ class _SetRingtonePageState extends State<SetRingtonePage>
           title: LocaleKeys.trimAudioTitle.tr(),
           centerTitle: true,
         ),
+        background: const AppGradientBackground(),
         body: Stack(
           children: [
-            const AppGradientBackground(),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => FocusScope.of(context).unfocus(),
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(16.w, 72.h, 16.w, 28.h),
+                padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 28.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

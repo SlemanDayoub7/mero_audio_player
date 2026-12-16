@@ -9,7 +9,8 @@ import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/themes/app_spacing.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_circular_progress_indicator.dart';
-import 'package:mero_audio_player/core/widgets/generic_app_bar.dart';
+import 'package:mero_audio_player/core/widgets/app_gradient_background.dart';
+import 'package:mero_audio_player/core/widgets/app_page_app_bar.dart';
 import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 
@@ -27,8 +28,8 @@ class _EqualizerPageState extends State<EqualizerPage> {
   Widget build(BuildContext context) {
     final background = context.watch<BackgroundCubit>().state.color;
     return GenericScaffold(
-      backgroundColor: background,
-      appBar: GenericAppBar(title: LocaleKeys.equalizer.tr()),
+      background: const AppGradientBackground(),
+      appBar: AppPageAppBar(title: LocaleKeys.equalizer.tr()),
       body: ListView(
         padding: AppInsets.listAll,
         children: [

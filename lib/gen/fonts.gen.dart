@@ -10,6 +10,9 @@
 class FontFamily {
   FontFamily._();
 
-  /// Font family: Changa
-  static const String changa = 'Changa';
+  /// Font family: IBMPlexSans
+  static const String ibmPlexSans = 'IBMPlexSans';
+
+  /// Font family: IBMPlexSansArabic
+  static const String ibmPlexSansArabic = 'IBMPlexSansArabic';
 }

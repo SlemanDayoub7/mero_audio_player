@@ -60,9 +60,9 @@ class _AlbumDetailPageState extends State<AlbumDetailPage> {
         return true;
       },
       child: GenericScaffold(
+        background: const AppGradientBackground(),
         body: Stack(
           children: [
-            AppGradientBackground(),
             Column(
               children: [
                 SizedBox(height: AppSpacing.detailContentTop),

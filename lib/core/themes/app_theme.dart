@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:mero_audio_player/core/themes/app_system_ui.dart';
+import 'package:mero_audio_player/core/themes/text_styles.dart';
+
 /// Extracts an accent that stays readable on a dark background.
 Color syntheticAccent(Color bg) {
   final hsl = HSLColor.fromColor(bg);
@@ -45,7 +48,8 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: 'Changa',
+      fontFamily: TextStyles.fontFamily,
+      fontFamilyFallback: TextStyles.fontFamilyFallback,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
@@ -60,23 +64,29 @@ class AppTheme {
       highlightColor: onSurface.withOpacity(0.04),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         shadowColor: Colors.transparent,
+        centerTitle: true,
         iconTheme: IconThemeData(color: onSurface),
-        titleTextStyle: TextStyle(
-          color: onSurface,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
+        titleTextStyle: TextStyles.titleLarge.copyWith(color: onSurface),
+        systemOverlayStyle: AppSystemUi.overlayStyle,
       ),
       tabBarTheme: TabBarThemeData(
         labelColor: onSurface,
         unselectedLabelColor: muted,
         indicatorColor: accent,
         dividerColor: Colors.transparent,
-        labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: const TextStyle(
+        labelStyle: TextStyle(
+          fontFamily: TextStyles.fontFamily,
+          fontFamilyFallback: TextStyles.fontFamilyFallback,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontFamily: TextStyles.fontFamily,
+          fontFamilyFallback: TextStyles.fontFamilyFallback,
           fontSize: 15,
           fontWeight: FontWeight.w400,
         ),

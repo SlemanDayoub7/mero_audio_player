@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:mero_audio_player/core/widgets/app_gradient_background.dart';
-import 'package:mero_audio_player/core/widgets/generic_app_bar.dart';
+import 'package:mero_audio_player/core/widgets/app_page_app_bar.dart';
 import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 import 'package:mero_audio_player/features/playlist/domain/entities/smart_playlist/smart_playlist.dart';
@@ -35,12 +35,12 @@ class _SmartPlaylistDetailPageState extends State<SmartPlaylistDetailPage> {
   @override
   Widget build(BuildContext context) {
     return GenericScaffold(
-      appBar: GenericAppBar(title: _displayName),
+      appBar: AppPageAppBar(title: _displayName),
+      background: const AppGradientBackground(),
       body: Stack(
         children: [
-          AppGradientBackground(),
           Padding(
-            padding: EdgeInsets.only(bottom: 100.h, top: 90.h),
+            padding: EdgeInsets.only(bottom: 100.h),
             child: Column(
               children: [
                 SortOrderPlaybackWidget(showSortOrder: false),

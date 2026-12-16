@@ -18,110 +18,104 @@ class PrivacyPolicyPage extends StatelessWidget {
         title: LocaleKeys.privacyPolicy.tr(),
         centerTitle: true,
       ),
-      body: Stack(
-        children: [
-          const AppGradientBackground(),
-          SingleChildScrollView(
-            padding: AppInsets.pageAll,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: AppSpacing.infoContentTop),
+      background: const AppGradientBackground(),
+      body: SingleChildScrollView(
+        padding: AppInsets.pageAll,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// العنوان الرئيسي
+            Text(
+              LocaleKeys.privacy_policy_header.tr(),
+              style: TextStyles.headlineLarge.copyWith(color: Colors.white),
+            ),
+            SizedBox(height: 16.h),
 
-                /// العنوان الرئيسي
-                Text(
-                  LocaleKeys.privacy_policy_header.tr(),
-                  style: TextStyles.headlineLarge.copyWith(color: Colors.white),
-                ),
-                SizedBox(height: 16.h),
+            /// المقدمة
+            Text(
+              LocaleKeys.privacy_policy_intro.tr(),
+              style: TextStyles.bodyLarge.copyWith(color: Colors.white),
+            ),
+            SizedBox(height: 12.h),
 
-                /// المقدمة
-                Text(
-                  LocaleKeys.privacy_policy_intro.tr(),
-                  style: TextStyles.bodyLarge.copyWith(color: Colors.white),
-                ),
-                SizedBox(height: 12.h),
-
-                /// القسم 1
-                _buildSection(
-                  title: LocaleKeys.section1_title.tr(),
-                  points: [
-                    LocaleKeys.section1_point1.tr(),
-                    LocaleKeys.section1_point2.tr(),
-                  ],
-                ),
-
-                /// القسم 2
-                _buildSection(
-                  title: LocaleKeys.section2_title.tr(),
-                  points: [
-                    LocaleKeys.section2_point1.tr(),
-                    LocaleKeys.section2_point2.tr(),
-                  ],
-                ),
-
-                /// القسم 3
-                _buildSection(
-                  title: LocaleKeys.section3_title.tr(),
-                  points: [
-                    LocaleKeys.section3_point1.tr(),
-                    LocaleKeys.section3_point2.tr(),
-                  ],
-                ),
-
-                /// القسم 4
-                _buildSection(
-                  title: LocaleKeys.section4_title.tr(),
-                  points: [
-                    LocaleKeys.section4_point1.tr(),
-                    LocaleKeys.section4_point2.tr(),
-                  ],
-                ),
-
-                /// القسم 5
-                _buildSection(
-                  title: LocaleKeys.section5_title.tr(),
-                  points: [
-                    LocaleKeys.section5_point1.tr(),
-                    LocaleKeys.section5_point2.tr(),
-                  ],
-                ),
-
-                /// القسم 6 (التواصل)
-                // Text(
-                //   LocaleKeys.section6_title.tr(),
-                //   style: TextStyles.headlineMedium.copyWith(
-                //     fontWeight: FontWeight.bold,
-                //     color: Colors.white,
-                //   ),
-                // ),
-                // SizedBox(height: 8.h),
-                // Text(
-                //   LocaleKeys.section6_point1.tr(),
-                //   style: TextStyles.bodyLarge.copyWith(color: Colors.white),
-                // ),
-                // SizedBox(height: 4.h),
-                // SelectableText(
-                //   LocaleKeys.email.tr(),
-                //   style: TextStyles.bodyLarge.copyWith(
-                //     decoration: TextDecoration.underline,
-                //     color: Colors.lightBlueAccent,
-                //   ),
-                // ),
-                // SizedBox(height: 12.h),
-
-                // /// القسم 7 (التحديثات)
-                // _buildSection(
-                //   title: LocaleKeys.section7_title.tr(),
-                //   points: [
-                //     LocaleKeys.section7_point1.tr(),
-                //     LocaleKeys.section7_point2.tr(),
-                //   ],
-                // ),
+            /// القسم 1
+            _buildSection(
+              title: LocaleKeys.section1_title.tr(),
+              points: [
+                LocaleKeys.section1_point1.tr(),
+                LocaleKeys.section1_point2.tr(),
               ],
             ),
-          ),
-        ],
+
+            /// القسم 2
+            _buildSection(
+              title: LocaleKeys.section2_title.tr(),
+              points: [
+                LocaleKeys.section2_point1.tr(),
+                LocaleKeys.section2_point2.tr(),
+              ],
+            ),
+
+            /// القسم 3
+            _buildSection(
+              title: LocaleKeys.section3_title.tr(),
+              points: [
+                LocaleKeys.section3_point1.tr(),
+                LocaleKeys.section3_point2.tr(),
+              ],
+            ),
+
+            /// القسم 4
+            _buildSection(
+              title: LocaleKeys.section4_title.tr(),
+              points: [
+                LocaleKeys.section4_point1.tr(),
+                LocaleKeys.section4_point2.tr(),
+              ],
+            ),
+
+            /// القسم 5
+            _buildSection(
+              title: LocaleKeys.section5_title.tr(),
+              points: [
+                LocaleKeys.section5_point1.tr(),
+                LocaleKeys.section5_point2.tr(),
+              ],
+            ),
+
+            /// القسم 6 (التواصل)
+            // Text(
+            //   LocaleKeys.section6_title.tr(),
+            //   style: TextStyles.headlineMedium.copyWith(
+            //     fontWeight: FontWeight.bold,
+            //     color: Colors.white,
+            //   ),
+            // ),
+            // SizedBox(height: 8.h),
+            // Text(
+            //   LocaleKeys.section6_point1.tr(),
+            //   style: TextStyles.bodyLarge.copyWith(color: Colors.white),
+            // ),
+            // SizedBox(height: 4.h),
+            // SelectableText(
+            //   LocaleKeys.email.tr(),
+            //   style: TextStyles.bodyLarge.copyWith(
+            //     decoration: TextDecoration.underline,
+            //     color: Colors.lightBlueAccent,
+            //   ),
+            // ),
+            // SizedBox(height: 12.h),
+
+            // /// القسم 7 (التحديثات)
+            // _buildSection(
+            //   title: LocaleKeys.section7_title.tr(),
+            //   points: [
+            //     LocaleKeys.section7_point1.tr(),
+            //     LocaleKeys.section7_point2.tr(),
+            //   ],
+            // ),
+          ],
+        ),
       ),
     );
   }

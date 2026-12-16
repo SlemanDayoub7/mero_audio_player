@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
 import 'package:mero_audio_player/core/widgets/app_dialog.dart';
 import 'package:mero_audio_player/core/widgets/app_gradient_background.dart';
-import 'package:mero_audio_player/core/widgets/generic_app_bar.dart';
+import 'package:mero_audio_player/core/widgets/app_page_app_bar.dart';
 import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
 import 'package:mero_audio_player/features/music_library/domain/entities/audio_file/audio_file.dart';
 import 'package:mero_audio_player/features/playlist/domain/entities/playlist/playlist.dart';
@@ -69,18 +69,17 @@ class _PlaylistDetailPageState extends State<PlaylistDetailPage> {
         return true;
       },
       child: GenericScaffold(
-        appBar: GenericAppBar(
+        appBar: AppPageAppBar(
           title:
               widget.playlist.name == '0'
                   ? LocaleKeys.favorite.tr()
                   : widget.playlist.name,
         ),
+        background: const AppGradientBackground(),
         body: Stack(
           children: [
-            AppGradientBackground(),
-
             Padding(
-              padding: EdgeInsets.only(bottom: 100.h, top: 90.h),
+              padding: EdgeInsets.only(bottom: 100.h),
               child: Column(
                 children: [
                   SortOrderPlaybackWidget(showSortOrder: false),

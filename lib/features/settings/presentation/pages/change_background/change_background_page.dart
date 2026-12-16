@@ -85,9 +85,7 @@ class _ChangeBackgroundPageState extends State<ChangeBackgroundPage> {
       },
       child: GenericScaffold(
         appBar: AppPageAppBar(title: LocaleKeys.changeBackground.tr()),
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
+        background: Container(
           decoration: BoxDecoration(
             image: DecorationImage(
               image:
@@ -101,70 +99,63 @@ class _ChangeBackgroundPageState extends State<ChangeBackgroundPage> {
             decoration: BoxDecoration(
               gradient: AppGradients.background(settings.color),
             ),
-            child: SingleChildScrollView(
-              padding: AppInsets.backgroundPicker,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: AppSpacing.backgroundPickerTop),
-                  _SectionTitle(LocaleKeys.selectColor.tr()),
-                  SizedBox(height: 12.h),
-                  _ColorPicker(
-                    colors: _colors,
-                    selectedColor: settings.color,
-                    onSelected:
-                        (color) =>
-                            context.read<BackgroundCubit>().selectColor(color),
+          ),
+        ),
+        body: SingleChildScrollView(
+          padding: AppInsets.backgroundPicker,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionTitle(LocaleKeys.selectColor.tr()),
+              SizedBox(height: 12.h),
+              _ColorPicker(
+                colors: _colors,
+                selectedColor: settings.color,
+                onSelected:
+                    (color) =>
+                        context.read<BackgroundCubit>().selectColor(color),
+              ),
+              SizedBox(height: 24.h),
+              _SectionTitle(LocaleKeys.selectImage.tr()),
+              SizedBox(height: 12.h),
+              _ImageGrid(
+                images: _images,
+                selectedImage: settings.imagePath,
+                onSelected:
+                    (path) => context.read<BackgroundCubit>().selectImage(path),
+              ),
+              SizedBox(height: 16.h),
+              Center(
+                child: ElevatedButton.icon(
+                  onPressed: _pickDeviceImage,
+                  icon: const Icon(Icons.photo_library, color: Colors.white),
+                  label: Text(
+                    LocaleKeys.selectImageFromDevice.tr(),
+                    style: TextStyles.bodyLarge.copyWith(color: Colors.white),
                   ),
-                  SizedBox(height: 24.h),
-                  _SectionTitle(LocaleKeys.selectImage.tr()),
-                  SizedBox(height: 12.h),
-                  _ImageGrid(
-                    images: _images,
-                    selectedImage: settings.imagePath,
-                    onSelected:
-                        (path) =>
-                            context.read<BackgroundCubit>().selectImage(path),
-                  ),
-                  SizedBox(height: 16.h),
-                  Center(
-                    child: ElevatedButton.icon(
-                      onPressed: _pickDeviceImage,
-                      icon: const Icon(
-                        Icons.photo_library,
-                        color: Colors.white,
-                      ),
-                      label: Text(
-                        LocaleKeys.selectImageFromDevice.tr(),
-                        style: TextStyles.bodyLarge.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black87,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 24.w,
-                          vertical: 12.h,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                      ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black87,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 12.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                   ),
-                  SizedBox(height: 24.h),
-                  _SectionTitle(LocaleKeys.select_player_background.tr()),
-                  SizedBox(height: 12.h),
-                  _LottiePicker(
-                    assets: _lottieAssets,
-                    selected: settings.lottiePath,
-                    onSelected:
-                        (asset) =>
-                            context.read<BackgroundCubit>().selectLottie(asset),
-                  ),
-                ],
+                ),
               ),
-            ),
+              SizedBox(height: 24.h),
+              _SectionTitle(LocaleKeys.select_player_background.tr()),
+              SizedBox(height: 12.h),
+              _LottiePicker(
+                assets: _lottieAssets,
+                selected: settings.lottiePath,
+                onSelected:
+                    (asset) =>
+                        context.read<BackgroundCubit>().selectLottie(asset),
+              ),
+            ],
           ),
         ),
       ),
