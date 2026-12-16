@@ -10,7 +10,10 @@ import 'package:lottie/lottie.dart';
 import 'package:mero_audio_player/core/background/background_cubit.dart';
 import 'package:mero_audio_player/core/background/background_settings.dart';
 import 'package:mero_audio_player/core/themes/app_gradients.dart';
+import 'package:mero_audio_player/core/themes/app_spacing.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
+import 'package:mero_audio_player/core/widgets/app_page_app_bar.dart';
+import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/album_list/album_list_bloc.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/artist_list/artist_list_bloc.dart';
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
@@ -80,100 +83,86 @@ class _ChangeBackgroundPageState extends State<ChangeBackgroundPage> {
         _close();
         return false;
       },
-      child: SafeArea(
-        top: false,
-        bottom: true,
-        child: Scaffold(
-          extendBodyBehindAppBar: true,
-          appBar: AppBar(
-            iconTheme: const IconThemeData(color: Colors.white),
-            title: Text(
-              LocaleKeys.changeBackground.tr(),
-              style: TextStyles.titleLarge.copyWith(color: Colors.white),
+      child: GenericScaffold(
+        appBar: AppPageAppBar(title: LocaleKeys.changeBackground.tr()),
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image:
+                  settings.imagePath.contains('assets')
+                      ? AssetImage(settings.imagePath)
+                      : FileImage(File(settings.imagePath)),
+              fit: BoxFit.cover,
             ),
-            backgroundColor: Colors.transparent,
           ),
-          body: Container(
-            width: double.infinity,
-            height: double.infinity,
+          child: Container(
             decoration: BoxDecoration(
-              image: DecorationImage(
-                image:
-                    settings.imagePath.contains('assets')
-                        ? AssetImage(settings.imagePath)
-                        : FileImage(File(settings.imagePath)),
-                fit: BoxFit.cover,
-              ),
+              gradient: AppGradients.background(settings.color),
             ),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: AppGradients.background(settings.color),
-              ),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(16.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 100.h),
-                    _SectionTitle(LocaleKeys.selectColor.tr()),
-                    SizedBox(height: 12.h),
-                    _ColorPicker(
-                      colors: _colors,
-                      selectedColor: settings.color,
-                      onSelected:
-                          (color) => context
-                              .read<BackgroundCubit>()
-                              .selectColor(color),
-                    ),
-                    SizedBox(height: 24.h),
-                    _SectionTitle(LocaleKeys.selectImage.tr()),
-                    SizedBox(height: 12.h),
-                    _ImageGrid(
-                      images: _images,
-                      selectedImage: settings.imagePath,
-                      onSelected:
-                          (path) =>
-                              context.read<BackgroundCubit>().selectImage(path),
-                    ),
-                    SizedBox(height: 16.h),
-                    Center(
-                      child: ElevatedButton.icon(
-                        onPressed: _pickDeviceImage,
-                        icon: const Icon(
-                          Icons.photo_library,
+            child: SingleChildScrollView(
+              padding: AppInsets.backgroundPicker,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: AppSpacing.backgroundPickerTop),
+                  _SectionTitle(LocaleKeys.selectColor.tr()),
+                  SizedBox(height: 12.h),
+                  _ColorPicker(
+                    colors: _colors,
+                    selectedColor: settings.color,
+                    onSelected:
+                        (color) =>
+                            context.read<BackgroundCubit>().selectColor(color),
+                  ),
+                  SizedBox(height: 24.h),
+                  _SectionTitle(LocaleKeys.selectImage.tr()),
+                  SizedBox(height: 12.h),
+                  _ImageGrid(
+                    images: _images,
+                    selectedImage: settings.imagePath,
+                    onSelected:
+                        (path) =>
+                            context.read<BackgroundCubit>().selectImage(path),
+                  ),
+                  SizedBox(height: 16.h),
+                  Center(
+                    child: ElevatedButton.icon(
+                      onPressed: _pickDeviceImage,
+                      icon: const Icon(
+                        Icons.photo_library,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        LocaleKeys.selectImageFromDevice.tr(),
+                        style: TextStyles.bodyLarge.copyWith(
                           color: Colors.white,
                         ),
-                        label: Text(
-                          LocaleKeys.selectImageFromDevice.tr(),
-                          style: TextStyles.bodyLarge.copyWith(
-                            color: Colors.white,
-                          ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.black87,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 24.w,
+                          vertical: 12.h,
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.black87,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 24.w,
-                            vertical: 12.h,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.r),
-                          ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.r),
                         ),
                       ),
                     ),
-                    SizedBox(height: 24.h),
-                    _SectionTitle(LocaleKeys.select_player_background.tr()),
-                    SizedBox(height: 12.h),
-                    _LottiePicker(
-                      assets: _lottieAssets,
-                      selected: settings.lottiePath,
-                      onSelected:
-                          (asset) => context
-                              .read<BackgroundCubit>()
-                              .selectLottie(asset),
-                    ),
-                  ],
-                ),
+                  ),
+                  SizedBox(height: 24.h),
+                  _SectionTitle(LocaleKeys.select_player_background.tr()),
+                  SizedBox(height: 12.h),
+                  _LottiePicker(
+                    assets: _lottieAssets,
+                    selected: settings.lottiePath,
+                    onSelected:
+                        (asset) =>
+                            context.read<BackgroundCubit>().selectLottie(asset),
+                  ),
+                ],
               ),
             ),
           ),

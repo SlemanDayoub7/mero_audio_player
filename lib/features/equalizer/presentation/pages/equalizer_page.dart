@@ -6,9 +6,11 @@ import 'package:equalizer_flutter/equalizer_flutter.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mero_audio_player/core/background/background_cubit.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
+import 'package:mero_audio_player/core/themes/app_spacing.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
 import 'package:mero_audio_player/core/widgets/app_circular_progress_indicator.dart';
 import 'package:mero_audio_player/core/widgets/generic_app_bar.dart';
+import 'package:mero_audio_player/core/widgets/generic_scaffold.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
 
 class EqualizerPage extends StatefulWidget {
@@ -24,56 +26,51 @@ class _EqualizerPageState extends State<EqualizerPage> {
   @override
   Widget build(BuildContext context) {
     final background = context.watch<BackgroundCubit>().state.color;
-    return SafeArea(
-      top: false,
-
-      bottom: true,
-      child: Scaffold(
-        backgroundColor: background,
-        appBar: GenericAppBar(title: LocaleKeys.equalizer.tr()),
-        body: ListView(
-          padding: context.paddingLow,
-          children: [
-            Card(
-              color: Colors.grey.shade900,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: SwitchListTile(
-                title: Text(
-                  LocaleKeys.enable_custom_equalizer.tr(),
-                  style: TextStyles.titleLarge.copyWith(color: Colors.white),
-                ),
-                value: _enableCustomEq,
-                activeColor: background,
-                thumbColor: const WidgetStatePropertyAll(Colors.white),
-                onChanged: (value) {
-                  EqualizerFlutter.setEnabled(value);
-                  setState(() {
-                    _enableCustomEq = value;
-                  });
-                },
-              ),
+    return GenericScaffold(
+      backgroundColor: background,
+      appBar: GenericAppBar(title: LocaleKeys.equalizer.tr()),
+      body: ListView(
+        padding: AppInsets.listAll,
+        children: [
+          Card(
+            color: Colors.grey.shade900,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
-            SizedBox(height: 20.h),
-            FutureBuilder<List<int>>(
-              future: EqualizerFlutter.getBandLevelRange(),
-              builder: (context, snapshot) {
-                return snapshot.connectionState == ConnectionState.done
-                    ? CustomEQ(
-                      _enableCustomEq,
-                      snapshot.data!,
-                      onChanged: () {
-                        setState(() {
-                          _enableCustomEq = true;
-                        });
-                      },
-                    )
-                    : AppCircularProgressIndicator();
+            child: SwitchListTile(
+              title: Text(
+                LocaleKeys.enable_custom_equalizer.tr(),
+                style: TextStyles.titleLarge.copyWith(color: Colors.white),
+              ),
+              value: _enableCustomEq,
+              activeColor: background,
+              thumbColor: const WidgetStatePropertyAll(Colors.white),
+              onChanged: (value) {
+                EqualizerFlutter.setEnabled(value);
+                setState(() {
+                  _enableCustomEq = value;
+                });
               },
             ),
-          ],
-        ),
+          ),
+          SizedBox(height: 20.h),
+          FutureBuilder<List<int>>(
+            future: EqualizerFlutter.getBandLevelRange(),
+            builder: (context, snapshot) {
+              return snapshot.connectionState == ConnectionState.done
+                  ? CustomEQ(
+                    _enableCustomEq,
+                    snapshot.data!,
+                    onChanged: () {
+                      setState(() {
+                        _enableCustomEq = true;
+                      });
+                    },
+                  )
+                  : AppCircularProgressIndicator();
+            },
+          ),
+        ],
       ),
     );
   }
