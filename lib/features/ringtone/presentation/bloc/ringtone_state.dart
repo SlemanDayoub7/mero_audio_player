@@ -1,6 +1,14 @@
-abstract class SetRingToneState {
+import 'package:equatable/equatable.dart';
+
+abstract class SetRingToneState extends Equatable {
   final Duration position;
+
   const SetRingToneState({this.position = Duration.zero});
+
+  bool get isPlaying => this is SetRingTonePlaying;
+
+  @override
+  List<Object?> get props => [position];
 }
 
 class SetRingToneInitial extends SetRingToneState {
@@ -8,11 +16,9 @@ class SetRingToneInitial extends SetRingToneState {
 }
 
 class SetRingTonePlaying extends SetRingToneState {
-  const SetRingTonePlaying({Duration position = Duration.zero})
-    : super(position: position);
+  const SetRingTonePlaying({super.position});
 }
 
 class SetRingTonePaused extends SetRingToneState {
-  const SetRingTonePaused({Duration position = Duration.zero})
-    : super(position: position);
+  const SetRingTonePaused({super.position});
 }

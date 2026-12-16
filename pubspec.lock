@@ -1109,14 +1109,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.0"
-  ringtone_set_plus:
-    dependency: "direct main"
-    description:
-      name: ringtone_set_plus
-      sha256: "89e0f51ed713b361947febdb58189111843906f0543d5add0172dac650755660"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.2+2"
   rxdart:
     dependency: transitive
     description:

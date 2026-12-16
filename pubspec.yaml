@@ -60,7 +60,6 @@ dependencies:
   # native_audio_trimmer: ^1.0.0
   # ffmpeg_kit_flutter_new_audio: ^1.1.0
   # video_player:
-  ringtone_set_plus: ^0.0.2+2
   easy_localization:
   equalizer_flutter:
   flutter_svg:

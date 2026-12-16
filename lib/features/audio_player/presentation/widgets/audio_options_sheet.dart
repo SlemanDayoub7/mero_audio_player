@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,10 +15,9 @@ import 'package:mero_audio_player/features/music_library/presentation/bloc/artis
 import 'package:mero_audio_player/features/music_library/presentation/bloc/audio_list/audio_list_bloc.dart';
 import 'package:mero_audio_player/features/playlist/presentation/bloc/playlist_bloc.dart';
 import 'package:mero_audio_player/features/playlist/presentation/pages/add_to_playlist_page.dart';
-import 'package:mero_audio_player/core/services/media_store_service.dart';
+import 'package:mero_audio_player/features/ringtone/presentation/pages/set_ringtone_page.dart';
 import 'package:mero_audio_player/gen/assets.gen.dart';
 import 'package:mero_audio_player/generated/codegen_loader.g.dart';
-import 'package:ringtone_set_plus/ringtone_set_plus.dart';
 
 void showAudioOptionsBottomSheet(
   BuildContext context,
@@ -158,57 +156,19 @@ class AudioOptionsSheet extends StatelessWidget {
             context,
             text: LocaleKeys.setRingtone.tr(),
             icon: Assets.icons.ringtone,
-            onTap: () async {
-              // if (!(await RingtoneSet.isWriteSettingsGranted)) {
-              //   permissionCompleter = Completer<bool>();
-              //   await SystemSettings.openWriteSettings();
-              //   // Now wait for user to return and permission to be rechecked
-              //   return permissionCompleter!.future.then((granted) async {
-              //     if (!granted) return;
-
-              //     bool? result = await Navigator.push(
-              //       context,
-              //       MaterialPageRoute(
-              //         builder:
-              //             (context) => BlocProvider<SetRingToneBloc>(
-              //               create: (context) => SetRingToneBloc(),
-              //               child: SetRingtonePage(audioFile: audio),
-              //             ),
-              //       ),
-              //     );
-              //     if (result == true) {
-              //       context.read<AlbumListBloc>().add(FetchAlbumList());
-              //       ScaffoldMessenger.of(context).showSnackBar(
-              //         SnackBar(content: Text(LocaleKeys.ringtoneSet.tr())),
-              //       );
-              //     }
-
-              //     Navigator.pop(context);
-              //   });
-              // } else {
-              //   // Permission already granted, proceed immediately
-              //   bool? result = await Navigator.push(
-              //     context,
-              //     MaterialPageRoute(
-              //       builder:
-              //           (context) => BlocProvider<SetRingToneBloc>(
-              //             create: (context) => SetRingToneBloc(),
-              //             child: SetRingtonePage(audioFile: audio),
-              //           ),
-              //     ),
-              //   );
-              //   if (result == true) {
-              //     // context.read<PlaylistBloc>().add(LoadPlaylists());
-              //     // context.read<ArtistListBloc>().add(FetchArtistList());
-              //     // context.read<AudioListBloc>().add(FetchAudioList());
-              //     // context.read<AlbumListBloc>().add(FetchAlbumList());
-              //     ScaffoldMessenger.of(context).showSnackBar(
-              //       SnackBar(content: Text(LocaleKeys.ringtoneSet.tr())),
-              //     );
-              //   }
-
-              //   Navigator.pop(context);
-              // }
+            onTap: () {
+              final navigator = Navigator.of(context);
+              final audioListBloc = context.read<AudioListBloc>();
+              navigator.pop();
+              navigator
+                  .push(
+                    MaterialPageRoute(
+                      builder: (_) => SetRingtonePage(audioFile: audio),
+                    ),
+                  )
+                  .then((_) {
+                    audioListBloc.add(FetchAudioList());
+                  });
             },
           ),
 
@@ -272,17 +232,4 @@ Future<void> deleteAudioFileFromMediaStore(String path) async {
   final deleted = await mediaStore.deleteFileUsingUri(uriString: path);
   if (deleted) {
   } else {}
-}
-
-Future<bool> requestWriteSettingsPermission() async {
-  if (!(await RingtoneSet.isWriteSettingsGranted)) {
-    // Permission permanently denied, open app settings for manual enable
-    // await openAppSettings();
-    await SystemSettings.openWriteSettings().then((_) {
-      // You can add more logic here after the settings screen is opened,
-      // but note this does NOT wait for user action or permission grant.
-    });
-  }
-
-  return await RingtoneSet.isWriteSettingsGranted;
 }

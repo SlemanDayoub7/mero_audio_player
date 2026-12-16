@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 class MediaStoreService {
@@ -12,20 +11,6 @@ class MediaStoreService {
       return result ?? false;
     } catch (e) {
       return false;
-    }
-  }
-}
-
-class SystemSettings {
-  static const platform = MethodChannel(
-    'com.example.mero_audio_player/audio_trimmer',
-  );
-
-  static Future<void> openWriteSettings() async {
-    try {
-      await platform.invokeMethod('openWriteSettings');
-    } on PlatformException catch (e) {
-      debugPrint("Failed to open settings: '${e.message}'.");
     }
   }
 }

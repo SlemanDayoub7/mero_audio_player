@@ -1,102 +1,181 @@
-// set_ringtone_bloc.dart
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:mero_audio_player/features/ringtone/presentation/bloc/ringtone_event.dart';
 import 'package:mero_audio_player/features/ringtone/presentation/bloc/ringtone_state.dart';
 
-import 'dart:async';
-
 class SetRingToneBloc extends Bloc<SetRingToneEvent, SetRingToneState> {
   final AudioPlayer player = AudioPlayer();
-  StreamSubscription? _positionSub;
 
-  double startPosition = 0;
-  double endPosition = 0;
-  bool loop = false;
+  StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<void>? _completeSub;
 
-  SetRingToneBloc() : super(const SetRingToneInitial()) {
-    on<PlayAudio>(_onPlayAudio);
-    on<PauseAudio>(_onPauseAudio);
-    on<RestartAudio>(_onRestartAudio);
-    on<UpdatePosition>((event, emit) {
-      if (state is SetRingTonePlaying) {
-        emit(SetRingTonePlaying(position: event.position));
-      } else if (state is SetRingTonePaused) {
-        emit(SetRingTonePaused(position: event.position));
-      }
+  String? _loadedUrl;
+  int _startMs = 0;
+  int _endMs = 0;
+  bool _loop = false;
+  bool _handlingBoundary = false;
+  int _boundaryCooldownUntilMs = 0;
+
+  SetRingToneBloc() : super(const SetRingTonePaused()) {
+    on<PlayPreview>(_onPlayPreview);
+    on<PausePreview>(_onPausePreview);
+    on<UpdateBounds>(_onUpdateBounds);
+    on<PositionTick>(_onPositionTick);
+    on<PreviewCompleted>(_onPreviewCompleted);
+
+    _positionSub = player.onPositionChanged.listen((position) {
+      if (!isClosed) add(PositionTick(position));
     });
+    _completeSub = player.onPlayerComplete.listen((_) {
+      if (!isClosed) add(const PreviewCompleted());
+    });
+  }
 
-    _positionSub = player.onPositionChanged.listen((pos) async {
-      add(UpdatePosition(pos));
-      if (state is SetRingTonePlaying &&
-          endPosition > 0 &&
-          pos.inMilliseconds >= (endPosition * 1000).toInt()) {
+  Future<SetRingToneState> _restartAfterBoundary({required bool loop}) async {
+    final startPosition = Duration(milliseconds: _startMs);
+    try {
+      await player.pause();
+      await player.seek(startPosition);
+      if (loop) {
+        await player.resume();
+        _boundaryCooldownUntilMs = DateTime.now().millisecondsSinceEpoch + 250;
+        return SetRingTonePlaying(position: startPosition);
+      }
+      return SetRingTonePaused(position: startPosition);
+    } catch (_) {
+      return SetRingTonePaused(position: startPosition);
+    }
+  }
+
+  Future<void> _onPlayPreview(
+    PlayPreview event,
+    Emitter<SetRingToneState> emit,
+  ) async {
+    _startMs = event.startMs;
+    _endMs = event.endMs;
+    _loop = event.loop;
+    final startPosition = Duration(milliseconds: _startMs);
+    var resumedPosition = startPosition;
+
+    try {
+      if (_loadedUrl != event.url) {
+        await player.setSourceDeviceFile(event.url);
+        _loadedUrl = event.url;
+        await player.seek(startPosition);
+      } else if (event.fromStart) {
         await player.pause();
-        await player.seek(
-          Duration(milliseconds: (startPosition * 1000).toInt()),
-        );
-        if (loop) {
-          await player.resume();
+        await player.seek(startPosition);
+      } else {
+        final currentMs = state.position.inMilliseconds;
+        if (currentMs < _startMs || currentMs >= _endMs) {
+          await player.seek(startPosition);
         } else {
-          add(PauseAudio());
+          resumedPosition = Duration(milliseconds: currentMs);
         }
       }
-    });
-  }
-
-  Future<void> _onPlayAudio(
-    PlayAudio event,
-    Emitter<SetRingToneState> emit,
-  ) async {
-    startPosition = event.start;
-    endPosition = event.end;
-    loop = event.loop;
-
-    if (player.state == PlayerState.stopped) {
-      await player.play(
-        DeviceFileSource(event.url), // أو UrlSource لو رابط
-        position: Duration(milliseconds: (startPosition * 1000).toInt()),
-      );
-    } else if (player.state == PlayerState.paused) {
       await player.resume();
-    } else {
-      // إذا شغال بالفعل فقط اعمل seek للبداية
-      await player.seek(Duration(milliseconds: (startPosition * 1000).toInt()));
+      _boundaryCooldownUntilMs = DateTime.now().millisecondsSinceEpoch + 150;
+      emit(SetRingTonePlaying(position: resumedPosition));
+    } catch (_) {
+      _loadedUrl = null;
+      emit(SetRingTonePaused(position: startPosition));
     }
-
-    emit(SetRingTonePlaying());
   }
 
-  Future<void> _onPauseAudio(
-    PauseAudio event,
+  Future<void> _onPausePreview(
+    PausePreview event,
     Emitter<SetRingToneState> emit,
   ) async {
-    await player.pause();
-    emit(SetRingTonePaused());
+    try {
+      if (_loadedUrl != null) {
+        await player.pause();
+      }
+    } catch (_) {}
+    emit(SetRingTonePaused(position: state.position));
   }
 
-  Future<void> _onRestartAudio(
-    RestartAudio event,
+  Future<void> _onUpdateBounds(
+    UpdateBounds event,
     Emitter<SetRingToneState> emit,
   ) async {
-    startPosition = event.start;
-    endPosition = event.end;
-    loop = event.loop;
+    _startMs = event.startMs;
+    _endMs = event.endMs;
+    _loop = event.loop;
+    final playing = state is SetRingTonePlaying;
+    final currentMs = state.position.inMilliseconds;
+    final outsideBounds = currentMs < _startMs || currentMs >= _endMs;
+    if (!outsideBounds) return;
 
-    await player.stop();
-    await player.play(
-      DeviceFileSource(event.url),
-      position: Duration(milliseconds: (startPosition * 1000).toInt()),
+    final startPosition = Duration(milliseconds: _startMs);
+    if (_loadedUrl != null && _loadedUrl == event.url) {
+      try {
+        await player.seek(startPosition);
+      } catch (_) {}
+    }
+    emit(
+      playing
+          ? SetRingTonePlaying(position: startPosition)
+          : SetRingTonePaused(position: startPosition),
     );
+  }
 
-    emit(SetRingTonePlaying());
+  Future<void> _onPositionTick(
+    PositionTick event,
+    Emitter<SetRingToneState> emit,
+  ) async {
+    final position = event.position;
+    final positionMs = position.inMilliseconds;
+
+    if (state is SetRingTonePlaying && _endMs > _startMs) {
+      if (positionMs >= _endMs) {
+        if (_handlingBoundary) return;
+        if (DateTime.now().millisecondsSinceEpoch < _boundaryCooldownUntilMs) {
+          return;
+        }
+        _handlingBoundary = true;
+        try {
+          final nextState = await _restartAfterBoundary(loop: _loop);
+          emit(nextState);
+        } finally {
+          _handlingBoundary = false;
+        }
+        return;
+      }
+      final clampedMs = positionMs.clamp(_startMs, _endMs);
+      emit(SetRingTonePlaying(position: Duration(milliseconds: clampedMs)));
+    } else if (state is SetRingTonePaused) {
+      emit(SetRingTonePaused(position: position));
+    }
+  }
+
+  Future<void> _onPreviewCompleted(
+    PreviewCompleted event,
+    Emitter<SetRingToneState> emit,
+  ) async {
+    if (state is! SetRingTonePlaying || _handlingBoundary) return;
+    if (_endMs <= _startMs) return;
+    _handlingBoundary = true;
+    try {
+      final nextState = await _restartAfterBoundary(loop: _loop);
+      emit(nextState);
+    } finally {
+      _handlingBoundary = false;
+    }
   }
 
   @override
-  Future<void> close() {
-    _positionSub?.cancel();
-
-    player.dispose();
+  Future<void> close() async {
+    await _positionSub?.cancel();
+    await _completeSub?.cancel();
+    try {
+      await player.stop();
+    } catch (_) {}
+    try {
+      await player.dispose();
+    } catch (_) {}
     return super.close();
   }
 }

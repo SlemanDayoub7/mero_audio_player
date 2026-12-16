@@ -117,8 +117,8 @@ Manages runtime permissions gracefully.
 -**share_plus**:
 Allows sharing songs and app content.
 
--**ringtone_set_plus**:
-Handles the system-level process of setting a ringtone.
+-**Native audio trimming & tones**:
+Handled by the app's Android code (`MediaExtractor`/`MediaCodec`) to trim audio into WAV and set ringtone, alarm, and notification tones.
 
 -**easy_localization**:
 Manages the 40+ language supports efficiently.

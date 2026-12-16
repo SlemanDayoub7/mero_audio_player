@@ -1,24 +1,61 @@
-abstract class SetRingToneEvent {}
+import 'package:equatable/equatable.dart';
 
-class PlayAudio extends SetRingToneEvent {
-  final String url;
-  final double start;
-  final double end;
-  final bool loop;
-  PlayAudio(this.url, this.start, this.end, {this.loop = false});
+abstract class SetRingToneEvent extends Equatable {
+  const SetRingToneEvent();
+
+  @override
+  List<Object?> get props => [];
 }
 
-class PauseAudio extends SetRingToneEvent {}
-
-class RestartAudio extends SetRingToneEvent {
+class PlayPreview extends SetRingToneEvent {
   final String url;
-  final double start;
-  final double end;
+  final int startMs;
+  final int endMs;
   final bool loop;
-  RestartAudio(this.url, this.start, this.end, {this.loop = false});
+  final bool fromStart;
+
+  const PlayPreview({
+    required this.url,
+    required this.startMs,
+    required this.endMs,
+    required this.loop,
+    this.fromStart = false,
+  });
+
+  @override
+  List<Object?> get props => [url, startMs, endMs, loop, fromStart];
 }
 
-class UpdatePosition extends SetRingToneEvent {
+class PausePreview extends SetRingToneEvent {
+  const PausePreview();
+}
+
+class UpdateBounds extends SetRingToneEvent {
+  final String url;
+  final int startMs;
+  final int endMs;
+  final bool loop;
+
+  const UpdateBounds({
+    required this.url,
+    required this.startMs,
+    required this.endMs,
+    required this.loop,
+  });
+
+  @override
+  List<Object?> get props => [url, startMs, endMs, loop];
+}
+
+class PositionTick extends SetRingToneEvent {
   final Duration position;
-  UpdatePosition(this.position);
+
+  const PositionTick(this.position);
+
+  @override
+  List<Object?> get props => [position];
+}
+
+class PreviewCompleted extends SetRingToneEvent {
+  const PreviewCompleted();
 }
