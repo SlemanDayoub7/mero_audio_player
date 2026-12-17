@@ -16,38 +16,41 @@ class AddToFavoriteWidget extends StatefulWidget {
   State<AddToFavoriteWidget> createState() => _AddToFavoriteWidgetState();
 }
 
-bool isFavorite = false;
-
 class _AddToFavoriteWidgetState extends State<AddToFavoriteWidget> {
   @override
   Widget build(BuildContext context) {
-    final playlistBloc = context.read<PlaylistBloc>();
-    isFavorite = playlistBloc.isFavorite(widget.audioFile.id);
-    return ControlIconWidget(
-      svgGenImage:
-          isFavorite ? Assets.icons.favoriteFill : Assets.icons.favoriteOutline,
+    return BlocBuilder<PlaylistBloc, PlaylistState>(
+      builder: (context, state) {
+        final playlistBloc = context.read<PlaylistBloc>();
+        final isFavorite = playlistBloc.isFavorite(widget.audioFile.id);
+        return ControlIconWidget(
+          svgGenImage:
+              isFavorite
+                  ? Assets.icons.favoriteFill
+                  : Assets.icons.favoriteOutline,
+          onPressed: () {
+            if (isFavorite) {
+              context.read<PlaylistBloc>().add(
+                RemoveAudioFromPlaylist('0', widget.audioFile),
+              );
 
-      onPressed: () {
-        if (isFavorite) {
-          context.read<PlaylistBloc>().add(
-            RemoveAudioFromPlaylist('0', widget.audioFile),
-          );
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(LocaleKeys.file_removed_from_favorites.tr()),
-            ),
-          );
-        } else {
-          // context.read<PlaylistBloc>().add(CreatePlaylist('0'));
-          context.read<PlaylistBloc>().add(
-            AddAudioToPlaylist('0', widget.audioFile),
-          );
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(LocaleKeys.file_added_to_favorites.tr())),
-          );
-        }
-        setState(() {});
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(LocaleKeys.file_removed_from_favorites.tr()),
+                ),
+              );
+            } else {
+              context.read<PlaylistBloc>().add(
+                AddAudioToPlaylist('0', widget.audioFile),
+              );
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(LocaleKeys.file_added_to_favorites.tr()),
+                ),
+              );
+            }
+          },
+        );
       },
     );
   }

@@ -87,8 +87,9 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
     });
   }
   bool isFavorite(int id) {
-    List<AudioFile> favoriteList =
-        _fullPlayLists.firstWhere((e) => e.name == '0').audios;
-    return (favoriteList.indexWhere((e) => e.id == id) >= 0);
+    final favoritesIndex = _fullPlayLists.indexWhere((e) => e.name == '0');
+    if (favoritesIndex == -1) return false;
+    final favoriteList = _fullPlayLists[favoritesIndex].audios;
+    return favoriteList.any((e) => e.id == id);
   }
 }

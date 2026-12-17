@@ -31,6 +31,7 @@ class WaitingListWidget extends StatelessWidget {
           onPressed: () {
             showModalBottomSheet(
               context: context,
+              useSafeArea: true,
               builder:
                   (context) => AudiosBottomSheet(
                     initialIndex: audioBloc.currentIndex ?? 0,

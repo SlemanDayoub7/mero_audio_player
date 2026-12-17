@@ -107,78 +107,81 @@ class _AudiosBottomSheetState extends State<AudiosBottomSheet> {
       body: Stack(
         children: [
           AppGradientBackground(),
-          Column(
-            children: [
-              Padding(
-                padding: context.paddingLow,
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: _onSearchChanged,
-                  style: TextStyles.bodyLarge.copyWith(color: onSurface),
-                  decoration: InputDecoration(
-                    hintText: LocaleKeys.searchAudioFile.tr(),
-                    hintStyle: TextStyles.bodyMedium.copyWith(color: muted),
-                    prefixIcon: Icon(Icons.search, color: onSurface),
-                    filled: true,
-                    fillColor: context.surfaceTone,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.r),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: 0,
-                      horizontal: 10.w,
+          SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                Padding(
+                  padding: context.paddingLow,
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
+                    style: TextStyles.bodyLarge.copyWith(color: onSurface),
+                    decoration: InputDecoration(
+                      hintText: LocaleKeys.searchAudioFile.tr(),
+                      hintStyle: TextStyles.bodyMedium.copyWith(color: muted),
+                      prefixIcon: Icon(Icons.search, color: onSurface),
+                      filled: true,
+                      fillColor: context.surfaceTone,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20.r),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: 0,
+                        horizontal: 10.w,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child:
-                    _filtered.isEmpty
-                        ? Center(
-                          child: Text(
-                            LocaleKeys.noResults.tr(),
-                            style: TextStyles.displayMedium.copyWith(
-                              color: onSurface,
+                Expanded(
+                  child:
+                      _filtered.isEmpty
+                          ? Center(
+                            child: Text(
+                              LocaleKeys.noResults.tr(),
+                              style: TextStyles.displayMedium.copyWith(
+                                color: onSurface,
+                              ),
                             ),
+                          )
+                          : ListView.builder(
+                            controller: _scrollController,
+                            padding: context.paddingLow,
+                            itemCount: _filtered.length,
+                            itemBuilder: (context, index) {
+                              final audio = _filtered[index];
+                              final isCurrent =
+                                  audio.id == playbackState.current?.id;
+                              return Row(
+                                children: [
+                                  if (isCurrent)
+                                    Assets.icons.play.svg(
+                                      width: 15.sp,
+                                      height: 15.sp,
+                                      color: accent,
+                                    ),
+                                  Expanded(
+                                    child: AudioWidget(
+                                      showOptions: false,
+                                      audio: audio,
+                                      audios: _filtered,
+                                      playSourceL: playbackState.playSource,
+                                      playListName: playbackState.playlistName,
+                                    ),
+                                  ),
+                                  ControlIconWidget(
+                                    size: 25.sp,
+                                    svgGenImage: Assets.icons.removeAll,
+                                    onPressed: () => _removeFromQueue(audio),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
-                        )
-                        : ListView.builder(
-                          controller: _scrollController,
-                          padding: context.paddingLow,
-                          itemCount: _filtered.length,
-                          itemBuilder: (context, index) {
-                            final audio = _filtered[index];
-                            final isCurrent =
-                                audio.id == playbackState.current?.id;
-                            return Row(
-                              children: [
-                                if (isCurrent)
-                                  Assets.icons.play.svg(
-                                    width: 15.sp,
-                                    height: 15.sp,
-                                    color: accent,
-                                  ),
-                                Expanded(
-                                  child: AudioWidget(
-                                    showOptions: false,
-                                    audio: audio,
-                                    audios: _filtered,
-                                    playSourceL: playbackState.playSource,
-                                    playListName: playbackState.playlistName,
-                                  ),
-                                ),
-                                ControlIconWidget(
-                                  size: 25.sp,
-                                  svgGenImage: Assets.icons.removeAll,
-                                  onPressed: () => _removeFromQueue(audio),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ],
       ),

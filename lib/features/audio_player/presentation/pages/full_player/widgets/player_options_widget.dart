@@ -134,6 +134,7 @@ class PlayerOptionsWidget extends StatelessWidget {
               onTap: () {
                 showModalBottomSheet(
                   context: context,
+                  useSafeArea: true,
                   builder:
                       (context) => AudiosBottomSheet(
                         initialIndex: audioBloc.currentIndex ?? 0,

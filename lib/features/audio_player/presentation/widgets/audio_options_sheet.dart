@@ -32,7 +32,7 @@ void showAudioOptionsBottomSheet(
     context: context,
     backgroundColor: background,
     isScrollControlled: true,
-    constraints: BoxConstraints(maxHeight: 300.h),
+    useSafeArea: true,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(15.r)),
     ),
@@ -70,134 +70,141 @@ class AudioOptionsSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(15.r)),
         gradient: AppGradients.background(background),
       ),
-      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
-      child: Column(
-        spacing: 20.h,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildOption(
-            context,
-            text: LocaleKeys.addToPlaylist.tr(),
-            icon: Assets.icons.playlistAdd,
-            onTap: () {
-              Navigator.push(
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
+          child: Column(
+            spacing: 20.h,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildOption(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => AddToPlaylistPage(audios: [audio]),
-                ),
-              );
-            },
-          ),
-
-          // SizedBox(height: 10.h),
-          // _buildOption(
-          //   context,
-          //   text: LocaleKeys.cutChapter.tr(),
-          //   icon: Assets.icons.cut,
-          //   onTap: () {
-          //     Navigator.push(
-          //       context,
-          //       MaterialPageRoute(
-          //         builder: (_) => CreateAudiobookPage(audioFile: audio),
-          //       ),
-          //     );
-          //   },
-          // ),
-          _buildOption(
-            context,
-            text:
-                LocaleKeys.delete
-                    .tr(), // or LocaleKeys.delete.tr() if you have it localized
-            icon: Assets.icons.removeAll, // put your delete icon asset here
-            onTap: () async {
-              // Ask the user for confirmation first
-              if (playSource == PlaySource.playlist) {
-                await confirmAndExecute(
-                  context: context,
-                  confirmMessage:
-                      LocaleKeys.file_will_be_removed_from_playlist.tr(),
-                  action: () async {
-                    context.read<PlaylistBloc>().add(
-                      RemoveAudioFromPlaylist(playlistName!, audio),
-                    );
-                    Navigator.pop(context);
-                    Navigator.pop(context);
-                  },
-                  successMessage: LocaleKeys.file_removed_from_playlist.tr(),
-                  errorMessage: LocaleKeys.delete_error.tr(),
-                );
-              } else {
-                await confirmAndExecute(
-                  context: context,
-                  showSuccess: false,
-                  confirmMessage:
-                      LocaleKeys.delete_confirmation.tr(), // localize if needed
-                  errorMessage: LocaleKeys.delete_error.tr(),
-                  successMessage: LocaleKeys.delete_success.tr(),
-                  action: () async {
-                    await deleteAudioFileFromMediaStore(audio.uri ?? '');
-                    if (!context.mounted) return;
-                    context.read<PlaylistBloc>().add(LoadPlaylists());
-                    onDelete?.call();
-                    context.read<ArtistListBloc>().add(FetchArtistList());
-                    context.read<AudioListBloc>().add(FetchAudioList());
-                    context.read<AlbumListBloc>().add(FetchAlbumList());
-                    Navigator.pop(context);
-                  },
-                );
-
-                // Close the bottom sheet after deletion
-              }
-            },
-          ),
-
-          _buildOption(
-            context,
-            text: LocaleKeys.setRingtone.tr(),
-            icon: Assets.icons.ringtone,
-            onTap: () {
-              final navigator = Navigator.of(context);
-              final audioListBloc = context.read<AudioListBloc>();
-              navigator.pop();
-              navigator
-                  .push(
+                text: LocaleKeys.addToPlaylist.tr(),
+                icon: Assets.icons.playlistAdd,
+                onTap: () {
+                  Navigator.push(
+                    context,
                     MaterialPageRoute(
-                      builder: (_) => SetRingtonePage(audioFile: audio),
+                      builder: (_) => AddToPlaylistPage(audios: [audio]),
                     ),
-                  )
-                  .then((_) {
-                    audioListBloc.add(FetchAudioList());
-                  });
-            },
-          ),
+                  );
+                },
+              ),
 
-          // _buildOption(
-          //   context,
-          //   text: LocaleKeys.setNotificationTone.tr(),
-          //   icon: Assets.icons.notificationRing,
-          //   onTap: () async {
-          //     await confirmAndExecute(
-          //       context: context,
-          //       confirmMessage:
-          //           LocaleKeys.currentAudioWillBeNotificationTone.tr(),
-          //       errorMessage: '',
-          //       successMessage: LocaleKeys.fileSetAsNotificationTone.tr(),
-          //       action: () async {
-          //         bool success = false;
-          //         try {
-          //           success = await RingtoneSet.setNotificationFromFile(
-          //             File(audio.data ?? ''),
-          //           );
-          //         } on PlatformException {
-          //           success = false;
-          //         }
-          //       },
-          //     );
-          //     Navigator.pop(context);
-          //   },
-          // ),
-        ],
+              // SizedBox(height: 10.h),
+              // _buildOption(
+              //   context,
+              //   text: LocaleKeys.cutChapter.tr(),
+              //   icon: Assets.icons.cut,
+              //   onTap: () {
+              //     Navigator.push(
+              //       context,
+              //       MaterialPageRoute(
+              //         builder: (_) => CreateAudiobookPage(audioFile: audio),
+              //       ),
+              //     );
+              //   },
+              // ),
+              _buildOption(
+                context,
+                text:
+                    LocaleKeys.delete
+                        .tr(), // or LocaleKeys.delete.tr() if you have it localized
+                icon: Assets.icons.removeAll, // put your delete icon asset here
+                onTap: () async {
+                  // Ask the user for confirmation first
+                  if (playSource == PlaySource.playlist) {
+                    await confirmAndExecute(
+                      context: context,
+                      confirmMessage:
+                          LocaleKeys.file_will_be_removed_from_playlist.tr(),
+                      action: () async {
+                        context.read<PlaylistBloc>().add(
+                          RemoveAudioFromPlaylist(playlistName!, audio),
+                        );
+                        Navigator.pop(context);
+                        Navigator.pop(context);
+                      },
+                      successMessage:
+                          LocaleKeys.file_removed_from_playlist.tr(),
+                      errorMessage: LocaleKeys.delete_error.tr(),
+                    );
+                  } else {
+                    await confirmAndExecute(
+                      context: context,
+                      showSuccess: false,
+                      confirmMessage:
+                          LocaleKeys.delete_confirmation
+                              .tr(), // localize if needed
+                      errorMessage: LocaleKeys.delete_error.tr(),
+                      successMessage: LocaleKeys.delete_success.tr(),
+                      action: () async {
+                        await deleteAudioFileFromMediaStore(audio.uri ?? '');
+                        if (!context.mounted) return;
+                        context.read<PlaylistBloc>().add(LoadPlaylists());
+                        onDelete?.call();
+                        context.read<ArtistListBloc>().add(FetchArtistList());
+                        context.read<AudioListBloc>().add(FetchAudioList());
+                        context.read<AlbumListBloc>().add(FetchAlbumList());
+                        Navigator.pop(context);
+                      },
+                    );
+
+                    // Close the bottom sheet after deletion
+                  }
+                },
+              ),
+
+              _buildOption(
+                context,
+                text: LocaleKeys.setRingtone.tr(),
+                icon: Assets.icons.ringtone,
+                onTap: () {
+                  final navigator = Navigator.of(context);
+                  final audioListBloc = context.read<AudioListBloc>();
+                  navigator.pop();
+                  navigator
+                      .push(
+                        MaterialPageRoute(
+                          builder: (_) => SetRingtonePage(audioFile: audio),
+                        ),
+                      )
+                      .then((_) {
+                        audioListBloc.add(FetchAudioList());
+                      });
+                },
+              ),
+
+              // _buildOption(
+              //   context,
+              //   text: LocaleKeys.setNotificationTone.tr(),
+              //   icon: Assets.icons.notificationRing,
+              //   onTap: () async {
+              //     await confirmAndExecute(
+              //       context: context,
+              //       confirmMessage:
+              //           LocaleKeys.currentAudioWillBeNotificationTone.tr(),
+              //       errorMessage: '',
+              //       successMessage: LocaleKeys.fileSetAsNotificationTone.tr(),
+              //       action: () async {
+              //         bool success = false;
+              //         try {
+              //           success = await RingtoneSet.setNotificationFromFile(
+              //             File(audio.data ?? ''),
+              //           );
+              //         } on PlatformException {
+              //           success = false;
+              //         }
+              //       },
+              //     );
+              //     Navigator.pop(context);
+              //   },
+              // ),
+            ],
+          ),
+        ),
       ),
     );
   }
