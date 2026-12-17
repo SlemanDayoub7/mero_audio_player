@@ -28,24 +28,17 @@ class PlayerControlsBlocBuilder extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             // -10s
-            StreamBuilder<Duration>(
-              stream: player.positionStream,
-              builder: (context, snapshot) {
-                return ControlIconWidget(
-                  svgGenImage:
-                      context.locale.languageCode != 'ar'
-                          ? Assets.icons.backward10Second
-                          : Assets.icons.forward10Seconds,
-                  opacity: 0,
-                  onPressed: () {
-                    int a =
-                        ((snapshot.data ?? Duration.zero) -
-                                const Duration(seconds: 10))
-                            .inSeconds;
-                    if (a < 0) a = 0;
-                    audioBloc.add(SeekAudio(Duration(seconds: a)));
-                  },
-                );
+            ControlIconWidget(
+              svgGenImage:
+                  context.locale.languageCode != 'ar'
+                      ? Assets.icons.backward10Second
+                      : Assets.icons.forward10Seconds,
+              opacity: 0,
+              onPressed: () {
+                int a =
+                    (player.position - const Duration(seconds: 10)).inSeconds;
+                if (a < 0) a = 0;
+                audioBloc.add(SeekAudio(Duration(seconds: a)));
               },
             ),
 
@@ -82,26 +75,19 @@ class PlayerControlsBlocBuilder extends StatelessWidget {
               rotate: context.locale.languageCode == 'ar',
               onPressed: () => audioBloc.add(NextAudio()),
             ),
-            StreamBuilder<Duration>(
-              stream: player.positionStream,
-              builder: (context, snapshot) {
-                return ControlIconWidget(
-                  svgGenImage:
-                      context.locale.languageCode == 'ar'
-                          ? Assets.icons.backward10Second
-                          : Assets.icons.forward10Seconds,
-                  opacity: 0,
-                  onPressed: () {
-                    int a =
-                        ((snapshot.data ?? Duration.zero) +
-                                const Duration(seconds: 10))
-                            .inSeconds;
-                    if (a > (current.duration ?? 0)) {
-                      a = (current.duration ?? 0);
-                    }
-                    audioBloc.add(SeekAudio(Duration(seconds: a)));
-                  },
-                );
+            ControlIconWidget(
+              svgGenImage:
+                  context.locale.languageCode == 'ar'
+                      ? Assets.icons.backward10Second
+                      : Assets.icons.forward10Seconds,
+              opacity: 0,
+              onPressed: () {
+                int a =
+                    (player.position + const Duration(seconds: 10)).inSeconds;
+                if (a > (current.duration ?? 0)) {
+                  a = (current.duration ?? 0);
+                }
+                audioBloc.add(SeekAudio(Duration(seconds: a)));
               },
             ),
           ],

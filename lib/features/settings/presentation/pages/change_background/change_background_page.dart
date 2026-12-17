@@ -9,6 +9,7 @@ import 'package:lottie/lottie.dart';
 
 import 'package:mero_audio_player/core/background/background_cubit.dart';
 import 'package:mero_audio_player/core/background/background_settings.dart';
+import 'package:mero_audio_player/core/performance/device_performance.dart';
 import 'package:mero_audio_player/core/themes/app_gradients.dart';
 import 'package:mero_audio_player/core/themes/app_spacing.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
@@ -246,6 +247,8 @@ class _ImageGrid extends StatelessWidget {
       itemBuilder: (context, index) {
         final path = images[index];
         final isSelected = selectedImage == path;
+        final cacheSize =
+            (120 * MediaQuery.devicePixelRatioOf(context)).round();
         return GestureDetector(
           onTap: () => onSelected(path),
           child: Stack(
@@ -255,8 +258,20 @@ class _ImageGrid extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8.r),
                 child:
                     path.contains('assets')
-                        ? Image.asset(path, fit: BoxFit.cover)
-                        : Image.file(File(path), fit: BoxFit.cover),
+                        ? Image.asset(
+                          path,
+                          fit: BoxFit.cover,
+                          cacheWidth: cacheSize,
+                          cacheHeight: cacheSize,
+                          filterQuality: FilterQuality.low,
+                        )
+                        : Image.file(
+                          File(path),
+                          fit: BoxFit.cover,
+                          cacheWidth: cacheSize,
+                          cacheHeight: cacheSize,
+                          filterQuality: FilterQuality.low,
+                        ),
               ),
               if (isSelected)
                 Container(
@@ -313,7 +328,16 @@ class _LottiePicker extends StatelessWidget {
                     width: 3.w,
                   ),
                 ),
-                child: Center(child: Lottie.asset(asset)),
+                child: Center(
+                  child: Lottie.asset(
+                    asset,
+                    animate:
+                        selected == asset && !DevicePerformance.reducedMotion,
+                    frameRate: const FrameRate(DevicePerformance.lottieFps),
+                    fit: BoxFit.contain,
+                    addRepaintBoundary: true,
+                  ),
+                ),
               ),
             );
           }).toList(),

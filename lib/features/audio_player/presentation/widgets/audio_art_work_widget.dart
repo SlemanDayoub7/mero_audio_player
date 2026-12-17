@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -29,6 +30,7 @@ class AudioArtworkWidget extends StatefulWidget {
 
 class _AudioArtworkWidgetState extends State<AudioArtworkWidget> {
   final ArtworkCacheService _cache = ArtworkCacheService.instance;
+  StreamSubscription<void>? _refreshSubscription;
   late String? _path;
 
   @override
@@ -47,7 +49,7 @@ class _AudioArtworkWidgetState extends State<AudioArtworkWidget> {
   }
 
   void _subscribe() {
-    _cache.refreshStream.listen((_) {
+    _refreshSubscription = _cache.refreshStream.listen((_) {
       if (!mounted) return;
       final newPath = _cache.pathFor(widget.audio.id);
       if (newPath != _path) {
@@ -56,7 +58,15 @@ class _AudioArtworkWidgetState extends State<AudioArtworkWidget> {
     });
   }
 
-  Widget _placeholder() {
+  @override
+  void dispose() {
+    _refreshSubscription?.cancel();
+    super.dispose();
+  }
+
+  Widget _placeholder(BuildContext context) {
+    final cacheSize =
+        (widget.size * MediaQuery.devicePixelRatioOf(context)).round();
     final Widget fallback;
     if (widget.showIconNullWidget!) {
       fallback = Assets.icons.music.svg(
@@ -65,7 +75,13 @@ class _AudioArtworkWidgetState extends State<AudioArtworkWidget> {
         color: Colors.white,
       );
     } else if (widget.showNullWidget!) {
-      fallback = Assets.images.logo.image(width: widget.size, height: widget.size);
+      fallback = Assets.images.logo.image(
+        width: widget.size,
+        height: widget.size,
+        cacheWidth: cacheSize,
+        cacheHeight: cacheSize,
+        filterQuality: FilterQuality.low,
+      );
     } else {
       fallback = const SizedBox.shrink();
     }
@@ -77,6 +93,8 @@ class _AudioArtworkWidgetState extends State<AudioArtworkWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final cacheSize =
+        (widget.size * MediaQuery.devicePixelRatioOf(context)).round();
     return Container(
       width: widget.size,
       height: widget.size,
@@ -87,15 +105,20 @@ class _AudioArtworkWidgetState extends State<AudioArtworkWidget> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius),
-        child: (_path != null && File(_path!).existsSync())
-            ? Image.file(
-                File(_path!),
-                fit: BoxFit.cover,
-                width: widget.size,
-                height: widget.size,
-                errorBuilder: (context, error, stack) => _placeholder(),
-              )
-            : _placeholder(),
+        child:
+            _path != null
+                ? Image.file(
+                  File(_path!),
+                  fit: BoxFit.cover,
+                  width: widget.size,
+                  height: widget.size,
+                  cacheWidth: cacheSize,
+                  cacheHeight: cacheSize,
+                  filterQuality: FilterQuality.low,
+                  errorBuilder:
+                      (context, error, stack) => _placeholder(context),
+                )
+                : _placeholder(context),
       ),
     );
   }

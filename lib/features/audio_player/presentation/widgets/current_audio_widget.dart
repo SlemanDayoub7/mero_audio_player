@@ -36,6 +36,11 @@ class _CurrentAudioWidgetState extends State<CurrentAudioWidget> {
     final background = context.watch<BackgroundCubit>().state.color;
 
     return BlocBuilder<AudioPlayerBloc, AudioPlayerState>(
+      buildWhen:
+          (previous, current) =>
+              previous.current?.id != current.current?.id ||
+              previous.current?.title != current.current?.title ||
+              previous.current?.artist != current.current?.artist,
       builder: (context, state) {
         final current = state.current;
         if (current == null) return SizedBox.shrink();
@@ -166,13 +171,15 @@ class _CurrentAudioWidgetState extends State<CurrentAudioWidget> {
                 StreamBuilder<Duration>(
                   stream: player.positionStream,
                   builder: (context, snapshot) {
-                    return SliderProgress(
-                      trackHeight: 3.h,
-                      enabledThumbRadius: 4.r,
-                      padding: EdgeInsetsDirectional.only(start: 65.w),
-                      position: snapshot.data ?? Duration(seconds: 0),
-                      duration: Duration(milliseconds: current.duration!),
-                      onSeek: (duration) => player.seek(duration),
+                    return RepaintBoundary(
+                      child: SliderProgress(
+                        trackHeight: 3.h,
+                        enabledThumbRadius: 4.r,
+                        padding: EdgeInsetsDirectional.only(start: 65.w),
+                        position: snapshot.data ?? Duration(seconds: 0),
+                        duration: Duration(milliseconds: current.duration ?? 0),
+                        onSeek: (duration) => player.seek(duration),
+                      ),
                     );
                   },
                 ),

@@ -9,6 +9,7 @@ import 'package:media_store_plus/media_store_plus.dart';
 import 'package:mero_audio_player/core/constants/app_constants.dart';
 import 'package:mero_audio_player/core/constants/hive_boxes.dart';
 import 'package:mero_audio_player/core/di/injection.dart';
+import 'package:mero_audio_player/core/performance/device_performance.dart';
 import 'package:mero_audio_player/core/themes/app_system_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -24,6 +25,7 @@ class AppBootstrap {
   static Future<AppBootstrapResult> initialize() async {
     WidgetsFlutterBinding.ensureInitialized();
     ui.DartPluginRegistrant.ensureInitialized();
+    await DevicePerformance.detect();
 
     if (Platform.isAndroid) {
       await MediaStore.ensureInitialized();

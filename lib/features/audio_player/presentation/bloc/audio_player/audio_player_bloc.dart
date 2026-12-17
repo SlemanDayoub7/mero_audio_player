@@ -20,7 +20,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
   final AudioRepository audioRepository;
   final PlaylistRepository playlistRepository;
   static const _boxName = HiveBoxes.recentlyPlayed;
-  late Box _box;
+  Box? _box;
   late Box _playCountsBox;
   List<AudioFile> currentPlaylist;
   int? currentIndex;
@@ -212,7 +212,7 @@ class AudioPlayerBloc extends Bloc<AudioPlayerEvent, AudioPlayerState> {
       source: _playSource,
     );
     try {
-      _box.put(HiveBoxes.lastPlayed, recentlyPlayedAudio.toMap());
+      _box?.put(HiveBoxes.lastPlayed, recentlyPlayedAudio.toMap());
     } catch (e) {
       debugPrint('Failed to save last played audio: $e');
     }

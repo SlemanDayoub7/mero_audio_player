@@ -1,5 +1,7 @@
 package com.sleman.mero_audio_player
 
+import android.app.ActivityManager
+import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
 import android.os.Build
@@ -12,9 +14,32 @@ import java.io.File
 
 class MainActivity : AudioServiceActivity() {
     private val channelName = "com.sleman.mero_audio_player/audio_trimmer"
+    private val devicePerformanceChannelName =
+        "com.sleman.mero_audio_player/device_performance"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            devicePerformanceChannelName,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getProfile" -> {
+                    val activityManager =
+                        getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                    result.success(
+                        mapOf(
+                            "sdkInt" to Build.VERSION.SDK_INT,
+                            "isLowRamDevice" to activityManager.isLowRamDevice,
+                            "memoryClassMb" to activityManager.memoryClass,
+                        ),
+                    )
+                }
+
+                else -> result.notImplemented()
+            }
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->

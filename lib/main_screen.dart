@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:mero_audio_player/core/constants/app_constants.dart';
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
+import 'package:mero_audio_player/core/performance/device_performance.dart';
 import 'package:mero_audio_player/core/themes/app_background_image.dart';
 import 'package:mero_audio_player/core/themes/app_system_ui.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
@@ -79,11 +80,15 @@ class _MainScreenState extends State<MainScreen>
     });
 
     if (_tabController.index != index) {
-      _tabController.animateTo(
-        index,
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOut,
-      );
+      if (DevicePerformance.reducedMotion) {
+        _tabController.index = index;
+      } else {
+        _tabController.animateTo(
+          index,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOut,
+        );
+      }
     }
   }
 
@@ -214,7 +219,10 @@ class _MainScreenState extends State<MainScreen>
           ),
           const Align(
             alignment: Alignment.bottomCenter,
-            child: SafeArea(top: false, child: CurrentAudioWidget()),
+            child: SafeArea(
+              top: false,
+              child: RepaintBoundary(child: CurrentAudioWidget()),
+            ),
           ),
         ],
       ),

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:mero_audio_player/core/performance/device_performance.dart';
 
 class RotatingWhilePlayingWidget extends StatefulWidget {
   final Widget child;
@@ -21,38 +24,44 @@ class RotatingWhilePlayingWidget extends StatefulWidget {
 class _RotatingWhilePlayingWidgetState extends State<RotatingWhilePlayingWidget>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final bool _enabled;
+  StreamSubscription<bool>? _playingSubscription;
 
   @override
   void initState() {
     super.initState();
 
+    _enabled = !DevicePerformance.reducedMotion;
     _controller = AnimationController(vsync: this, duration: widget.duration);
 
-    // Listen to the playing stream to start/stop rotation
-    widget.player.playingStream.listen((isPlaying) {
-      if (isPlaying) {
-        _controller.repeat();
-      } else {
-        _controller.stop();
-        // Reset rotation to stable state
-        _controller.reset();
-      }
-    });
+    if (_enabled) {
+      _playingSubscription = widget.player.playingStream.listen(_syncRotation);
+      _syncRotation(widget.player.playing);
+    }
+  }
 
-    // Start or reset animation based on current player state
-    if (widget.player.playing) {
-      _controller.repeat();
+  void _syncRotation(bool isPlaying) {
+    if (!mounted) return;
+    if (isPlaying) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      _controller.stop();
+      _controller.reset();
     }
   }
 
   @override
   void dispose() {
+    _playingSubscription?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return RotationTransition(turns: _controller, child: widget.child);
+    if (!_enabled) return widget.child;
+    return RepaintBoundary(
+      child: RotationTransition(turns: _controller, child: widget.child),
+    );
   }
 }

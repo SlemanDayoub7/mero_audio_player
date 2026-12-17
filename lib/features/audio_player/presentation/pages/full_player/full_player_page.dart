@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:mero_audio_player/core/extensions/theme_extensions.dart';
+import 'package:mero_audio_player/core/performance/device_performance.dart';
 import 'package:mero_audio_player/core/themes/app_background_image.dart';
 import 'package:mero_audio_player/core/themes/app_spacing.dart';
 import 'package:mero_audio_player/core/themes/text_styles.dart';
@@ -25,7 +26,7 @@ class FullPlayerPage extends StatefulWidget {
 class _FullPlayerPageState extends State<FullPlayerPage>
     with SingleTickerProviderStateMixin {
   String _swipeDirection = 'none';
-  double _dragOffset = 0.0;
+  final ValueNotifier<double> _dragOffset = ValueNotifier<double>(0);
   late AnimationController _animationController;
   late Animation<double> _animation;
 
@@ -39,22 +40,22 @@ class _FullPlayerPageState extends State<FullPlayerPage>
     _animation = Tween<double>(begin: 0, end: 0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
+    _animationController.addListener(() {
+      _dragOffset.value = _animation.value;
+    });
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _dragOffset.dispose();
     super.dispose();
   }
 
   void _animateBack() {
-    _animation = Tween<double>(begin: _dragOffset, end: 0).animate(
+    _animation = Tween<double>(begin: _dragOffset.value, end: 0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
-    )..addListener(() {
-      setState(() {
-        _dragOffset = _animation.value;
-      });
-    });
+    );
     _animationController.forward(from: 0);
   }
 
@@ -72,6 +73,13 @@ class _FullPlayerPageState extends State<FullPlayerPage>
         child: Stack(
           children: [
             BlocBuilder<AudioPlayerBloc, AudioPlayerState>(
+              buildWhen:
+                  (previous, current) =>
+                      previous.current?.id != current.current?.id ||
+                      previous.current?.title != current.current?.title ||
+                      previous.current?.artist != current.current?.artist ||
+                      previous.current?.album != current.current?.album ||
+                      previous.current?.duration != current.current?.duration,
               builder: (context, state) {
                 final current = state.current;
                 if (current == null) return const SizedBox.shrink();
@@ -85,29 +93,39 @@ class _FullPlayerPageState extends State<FullPlayerPage>
                     Expanded(
                       flex: 4,
                       child: GestureDetector(
+                        onHorizontalDragStart: (_) {
+                          _animationController.stop();
+                        },
                         onHorizontalDragUpdate: (details) {
-                          setState(() {
-                            _dragOffset += details.delta.dx;
-                          });
+                          _dragOffset.value += details.delta.dx;
                         },
                         onHorizontalDragEnd: (details) {
                           const threshold =
                               100; // distance required to trigger next/prev
-                          if (_dragOffset.abs() > threshold) {
-                            if (_dragOffset < 0) {
-                              // Swipe Left → Next
-                              _swipeDirection = 'left';
+                          final offset = _dragOffset.value;
+                          if (offset.abs() > threshold) {
+                            setState(() {
+                              if (offset < 0) {
+                                // Swipe Left → Next
+                                _swipeDirection = 'left';
+                              } else {
+                                // Swipe Right → Previous
+                                _swipeDirection = 'right';
+                              }
+                            });
+                            if (offset < 0) {
                               audioBloc.add(NextAudio());
                             } else {
-                              // Swipe Right → Previous
-                              _swipeDirection = 'right';
                               audioBloc.add(PreviousAudio());
                             }
                           }
                           _animateBack();
                         },
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 400),
+                          duration:
+                              DevicePerformance.reducedMotion
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 400),
                           transitionBuilder: (
                             Widget child,
                             Animation<double> animation,
@@ -135,20 +153,26 @@ class _FullPlayerPageState extends State<FullPlayerPage>
                               ),
                             );
                           },
-                          child: Transform.translate(
-                            offset: Offset(_dragOffset, 0),
-                            child: Transform.scale(
-                              scale:
-                                  1 - (_dragOffset.abs() / 600).clamp(0, 0.15),
-                              child: Transform.rotate(
-                                angle: (_dragOffset / 800).clamp(-0.15, 0.15),
-                                child: ArtworkPlayerWidget(
-                                  key: ValueKey(current.id),
-                                  player: player,
-                                  current: current,
-                                ),
-                              ),
+                          child: ValueListenableBuilder<double>(
+                            key: ValueKey(current.id),
+                            valueListenable: _dragOffset,
+                            child: ArtworkPlayerWidget(
+                              player: player,
+                              current: current,
                             ),
+                            builder: (context, offset, child) {
+                              return Transform.translate(
+                                offset: Offset(offset, 0),
+                                child: Transform.scale(
+                                  scale:
+                                      1 - (offset.abs() / 600).clamp(0, 0.15),
+                                  child: Transform.rotate(
+                                    angle: (offset / 800).clamp(-0.15, 0.15),
+                                    child: child,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -175,43 +199,48 @@ class _FullPlayerPageState extends State<FullPlayerPage>
                             StreamBuilder<Duration>(
                               stream: player.positionStream,
                               builder: (context, snapshot) {
-                                return Column(
-                                  children: [
-                                    SliderProgress(
-                                      trackHeight: 4.h,
-                                      enabledThumbRadius: 6.r,
-                                      position: snapshot.data ?? Duration.zero,
-                                      duration: Duration(
-                                        milliseconds: current.duration ?? 0,
+                                return RepaintBoundary(
+                                  child: Column(
+                                    children: [
+                                      SliderProgress(
+                                        trackHeight: 4.h,
+                                        enabledThumbRadius: 6.r,
+                                        position:
+                                            snapshot.data ?? Duration.zero,
+                                        duration: Duration(
+                                          milliseconds: current.duration ?? 0,
+                                        ),
+                                        onSeek:
+                                            (duration) => player.seek(duration),
                                       ),
-                                      onSeek:
-                                          (duration) => player.seek(duration),
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          _fmt(snapshot.data ?? Duration.zero),
-                                          style: TextStyles.headlineMedium
-                                              .copyWith(
-                                                color: context.onSurface,
-                                              ),
-                                        ),
-                                        const Spacer(),
-                                        Text(
-                                          _fmt(
-                                            Duration(
-                                              milliseconds:
-                                                  current.duration ?? 0,
+                                      Row(
+                                        children: [
+                                          Text(
+                                            _fmt(
+                                              snapshot.data ?? Duration.zero,
                                             ),
+                                            style: TextStyles.headlineMedium
+                                                .copyWith(
+                                                  color: context.onSurface,
+                                                ),
                                           ),
-                                          style: TextStyles.headlineMedium
-                                              .copyWith(
-                                                color: context.onSurface,
+                                          const Spacer(),
+                                          Text(
+                                            _fmt(
+                                              Duration(
+                                                milliseconds:
+                                                    current.duration ?? 0,
                                               ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                            ),
+                                            style: TextStyles.headlineMedium
+                                                .copyWith(
+                                                  color: context.onSurface,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 );
                               },
                             ),
